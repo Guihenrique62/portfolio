@@ -175,6 +175,8 @@ Este documento vive em `docs/plano-redesign-portfolio.md` e é a fonte da checkl
 
 > **Resultado da Etapa 18 (03/11/2026):** projeto conceito **Webmotors Premium** (plataforma de venda de carros novos e seminovos, sem vínculo com a Webmotors — a descrição deixa isso explícito) adicionado como destaque 03 na home e em `/projetos` (categoria `site`), no lugar do Lumina Detail, que passou a 06 com `featured: false` (só em `/projetos`); capa movida para `assets-src/projects/webmotors.png` e otimizada em AVIF/WebP (480/640/1266); conteúdo PT/EN com descrição, modal e link https://webmotors-premium.vercel.app/. JSON-LD: home lista Clima Lar, Webmotors Premium e Cozinha Bussmeyer; `/projetos` lista os 6.
 
+> **Resultado da Etapa 19 (10/11/2026):** projeto **Arquivo de Livros** (site editorial de livros que viraram filmes, com estante animada e linha do tempo) adicionado como 07 apenas em `/projetos` (`featured: false`, categoria `site`); capa em `assets-src/projects/arquivo-de-livros.png` otimizada em AVIF/WebP (480/640/1266); conteúdo PT/EN com descrição, modal e link https://arquivo-de-livros.vercel.app/. Home inalterada; JSON-LD de `/projetos` passa a listar os 7.
+
 ### Etapa 13 — Entrega (meio dia)
 - [x] Atualizar `README.md` (stack, seções, scripts, SEO) e remover `screenshot.png` antigo por um novo.
 - [ ] Commit/push e PR (somente quando solicitado; descrição em português no padrão BHub).
