@@ -1,121 +1,72 @@
-# Portfólio — Guilherme Porto
+# Portfólio — Guilherme Porto (v2)
 
-![Screenshot do site](./screenshot.png)
+Portfólio de **Guilherme Porto**: sites, sistemas web e automações sob medida. Landing escura com
+capítulos claros, retrato em contraluz azul no herói e motion híbrido (GSAP só no herói e na cena
+de impacto). Direção e decisões em [`BRIEF.md`](./BRIEF.md) e [`DIRECTION.md`](./DIRECTION.md).
 
-Site de portfólio pessoal de **Guilherme Porto** (desenvolvedor web e automações), construído a partir do protótipo Figma "Guilherme Porto — Brand System" (frame *Desktop - 2*). Landing page de página única, tema claro com azul elétrico, bilíngue, pré-renderizada em build e otimizada para SEO e performance.
-
-**Produção:** [guilherme-porto.dev.br](https://guilherme-porto.dev.br/) · **EN:** [guilherme-porto.dev.br/en](https://guilherme-porto.dev.br/en)
-
-## Seções
-
-1. **Nav** em pill flutuante com scroll-spy, seletor PT/EN e menu mobile.
-2. **Hero** — "Eu sou Guilherme Porto, Desenvolvedor Web", foto sobre semicírculo azul, estrelas e anos de experiência, botões Portfolio / Contratar.
-3. **Meus Serviços** — seção escura com textura, cards recortados em carrossel (UI/UX Design, Sistemas Web, Desenvolvimento Web, Agentes Inteligentes, Conversão e Performance, Manutenção).
-4. **Minha Experiência** — timeline com três cargos.
-5. **Por que me contratar?** — foto, texto, números e botão Contratar.
-6. **Portfólio** — carrossel com os projetos em destaque, filtros por categoria e modal de detalhes; "Ver tudo" leva à página **/projetos** (`/en/projects`) com todos os projetos em grade de 3 colunas.
-7. **Marquee** — faixa inclinada com as especialidades.
-8. **Feedbacks** — 12 depoimentos em cards vidro numa esteira automática contínua (direita → esquerda, pausa no hover).
-9. **CTA** — botão "Entrar em contato" que abre o WhatsApp com a mensagem pronta.
-10. **Footer** — redes sociais, navegação e contato.
+**Produção:** [guilherme-porto.dev.br](https://guilherme-porto.dev.br/) · **EN:** `/en`
 
 ## Stack
 
-- [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- [Vite 6](https://vite.dev/) (build, dev server e bundle SSR do pré-render)
-- [Tailwind CSS v4](https://tailwindcss.com/) via `@tailwindcss/vite` (tokens do design system em `@theme`, container queries nos cards)
-- Fontes **Poppins** e **Urbanist** self-hosted (woff2, subset latin) copiadas do [Fontsource](https://fontsource.org/)
-- [lucide-react](https://lucide.dev/) (4 ícones) + SVGs exportados do Figma em `src/assets/icons/`
-- [sharp](https://sharp.pixelplumbing.com/), [satori](https://github.com/vercel/satori) e [resvg](https://github.com/yisibl/resvg-js) só em dev, para imagens, OG image e favicons
+- [Astro 7](https://astro.build/) (HTML estático, scripts por componente) + TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com/) via `@tailwindcss/vite`; tokens em `src/styles/tokens.css`
+- [GSAP](https://gsap.com/) + ScrollTrigger e [Lenis](https://lenis.darkroom.engineering/) (≈ 55 KB gzip no total); motion em `src/scripts/motion.ts`
+- Urbanist variável self-hosted (`public/fonts/`), ícones Solar via Iconify resolvidos no build
+- `@astrojs/sitemap`, Vercel Analytics (sem cookies)
 
-## Destaques
-
-### Páginas e navegação
-- Duas rotas por idioma, sem biblioteca de roteamento (`src/router.ts`): home (`/`, `/en`) e projetos (`/projetos`, `/en/projects`). Troca de página por `pushState` com o mesmo bundle; acesso direto recebe o HTML pré-renderizado.
-- Um projeto aparece na home quando tem `featured: true` em `content.ts`; todos aparecem em `/projetos`.
-
-### Bilíngue (PT-BR / EN)
-- Context próprio (`src/i18n/LanguageContext.tsx`) com dicionários tipados em `src/data/content.ts`; sem biblioteca de i18n.
-- URLs próprias por idioma e página (`/`, `/en`, `/projetos`, `/en/projects`), ligadas por `hreflang`. Cada uma é **pré-renderizada no build** com `<html lang data-route>`, title, description, canonical, Open Graph, Twitter e JSON-LD próprios.
-- O idioma inicial segue o HTML recebido (hidratação sem divergência); a preferência salva ou o idioma do navegador é aplicado logo depois. Trocar pelo botão atualiza URL e metas sem recarregar.
-
-### SEO
-- Metas por idioma geradas por `src/seo/meta.ts` (`getSeo`), usado pelo pré-render e pela troca de idioma.
-- JSON-LD em `@graph`: `WebSite`, `WebPage`/`CollectionPage`, `Person`, `ProfessionalService` (com catálogo dos serviços), `ItemList` dos projetos e `BreadcrumbList` na página de projetos.
-- OG image 1200×630, favicon SVG/ICO, apple-touch-icon e manifest gerados por `npm run assets:seo`.
-- `sitemap.xml` gerado no build com as 4 URLs, `lastmod` e alternates; `robots.txt` em `public/`.
-- Um H1 real no hero e H2 em cada seção; `alt` descritivo em todas as imagens.
-
-### Performance
-- HTML pré-renderizado com o **CSS inline** (sem requisição render-blocking); hidratação com `hydrateRoot`.
-- Imagens em **AVIF/WebP** em 1× e 2× (`scripts/images.config.mjs` + `scripts/optimize-images.mjs`), `loading="lazy"` abaixo da dobra, preload e `fetchpriority="high"` na foto do hero.
-- Fontes com preload (Urbanist 600 e Poppins 400) e cache imutável; `content-visibility: auto` nas seções abaixo da dobra; modal de projeto em chunk separado.
-- Animações só em `opacity`/`transform`, com `prefers-reduced-motion` respeitado.
-- Lighthouse (local, com gzip): desktop 100/100/100/100 · mobile 96/100/100/100, CLS 0.
-
-### Acessibilidade
-- Nav, carrosséis (setas ←/→), filtros, modal (`<dialog>`) e botões navegáveis por teclado, com `:focus-visible` consistente.
-- Alvos de toque de pelo menos 44px, contraste AA, marcação ARIA nos carrosséis e no menu mobile.
-
-## Rodando o projeto
+## Rodando
 
 ```bash
 npm install
-npm run dev        # dev server em http://localhost:5173
+npm run dev        # http://localhost:4321
+npm run build      # astro check + build em dist/
+npm run preview    # serve o build
 ```
 
-### Scripts
-
-| Script | Descrição |
+| Script | O que faz |
 |---|---|
-| `npm run dev` | Dev server com HMR |
-| `npm run build` | Typecheck + build de produção + pré-render das 4 páginas (PT/EN × home/projetos) e sitemap em `dist/` |
-| `npm run preview` | Serve o build em http://localhost:4173 (use `/en/` com barra; a Vercel serve `/en`) |
-| `npm run optimize:images` | Regenera AVIF/WebP a partir de `assets-src/` e `scripts/images.config.mjs` |
-| `npm run assets:seo` | Regenera `og-image.png`, favicons e `site.webmanifest` |
-| `npm run fonts` | Copia os woff2 do Fontsource para `public/fonts/` |
+| `npm run optimize:images` | Gera AVIF/WebP a partir de `assets-src/` (lista em `scripts/images.config.mjs`) e o manifesto `src/data/images.json` com as larguras reais, de onde saem os `srcset` |
+| `npm run brand` | Gera favicon, ícones do app e a logo da página a partir de `assets-src/brand/logo-gp.*` |
+| `npm run clouds` | Gera as nuvens provisórias do parallax em `assets-src/scenes/nuvens/` |
+| `npm run fonts` | Copia a Urbanist variável do Fontsource para `public/fonts/` |
 
-> Meça o Lighthouse em um servidor com compressão (produção ou `npx serve dist`), nunca no dev server.
+## Rotas
 
-## Estrutura
+`/` · `/en` · `/projetos` · `/en/projects` · `/privacidade` · `/termos` · `/en/privacy` · `/en/terms`
 
-```
-├── index.html                  # Head com metas padrão (PT), ícones, preloads
-├── vercel.json                 # /en, /projetos e /en/projects estáticos, rewrite SPA, cache headers
-├── assets-src/                 # Fontes das imagens (fotos, mockups, textura, capas)
-├── public/
-│   ├── hero/ about/ bg/ services/ projects/   # AVIF/WebP gerados
-│   ├── fonts/                  # woff2 self-hosted
-│   └── og-image.png, favicon.*, site.webmanifest, robots.txt
-├── scripts/
-│   ├── prerender.mjs           # Pré-render PT/EN, CSS inline, sitemap
-│   ├── images.config.mjs       # Lista declarativa das imagens
-│   ├── optimize-images.mjs     # Gera AVIF/WebP com sharp
-│   ├── seo-assets.mjs          # OG image, favicons e manifest (satori + resvg)
-│   └── copy-fonts.mjs
-├── docs/plano-redesign-portfolio.md   # Plano e checklist do redesign
-└── src/
-    ├── App.tsx                 # Ordem das seções
-    ├── index.css               # @font-face, tokens (@theme), utilitários, animações
-    ├── data/content.ts         # Todo o conteúdo em PT e EN + links
-    ├── router.ts               # Rotas home/projects por idioma
-    ├── seo/meta.ts             # Metas e JSON-LD por idioma e rota
-    ├── pages/HomePage.tsx, pages/ProjectsPage.tsx
-    ├── i18n/LanguageContext.tsx
-    ├── assets/icons/           # SVGs do Figma
-    └── components/
-        ├── Header, Hero, Services, Experience, About, Projects,
-        │   Marquee, Feedback, Cta, Footer
-        ├── Carousel            # Scroll-snap + dots + teclado
-        ├── ProjectCard (card + filtros), ProjectModal, ProjectImage, DarkTexture
-        └── Button, SectionTitle, Reveal, BrandIcons
-```
+## Conteúdo
 
-## Editando o conteúdo
+- Textos PT/EN: `src/data/copy.ts` (destaque azul com `{{trecho}}`).
+- Projetos: `src/data/projects.json` (+ `src/data/projects.ts` define a grade da home e quais são conceito).
+- Textos legais: `src/data/legal.json`. Contatos e responsável: `src/data/site.ts`.
 
-Textos, links, serviços, experiência, projetos, depoimentos e marquee ficam em **`src/data/content.ts`** (`content.pt` e `content.en`). Para adicionar um projeto: coloque a imagem original em `assets-src/projects/`, registre em `scripts/images.config.mjs`, rode `npm run optimize:images` e adicione o item (com `category` e `featured`) nos dois idiomas. Projetos com `featured: true` aparecem na home; todos aparecem em `/projetos`.
+## Trocar as imagens geradas por IA
 
-## Deploy
+Os prompts estão no `DIRECTION.md`.
 
-1. Vercel detecta o Vite; `vercel.json` já serve `/en` como página estática e aplica cache imutável nos assets.
-2. Após publicar, envie o `sitemap.xml` no [Google Search Console](https://search.google.com/search-console) e valide o JSON-LD no [Rich Results Test](https://search.google.com/test/rich-results) e a OG image nos debuggers do LinkedIn/Facebook.
+Salve o arquivo bruto (`.jpg`, `.png` ou `.webp`) com o nome abaixo e rode
+`npm run optimize:images`. O script usa o arquivo final quando ele existe e gera AVIF/WebP em
+`public/`; cada seção troca sozinha a luz provisória em CSS pela imagem no próximo build.
+
+| Imagem | Salvar como |
+|---|---|
+| Retrato desktop (16:9) | `assets-src/hero/retrato-16x9` |
+| Retrato mobile (4:5) | `assets-src/hero/retrato-4x5` |
+| Cena de impacto (ampulheta) | `assets-src/scenes/ampulheta` |
+| Transição escuro → claro | `assets-src/scenes/transicao` |
+| Diferenciais (cidade, 3:1) | `assets-src/scenes/cidade` |
+| Nuvens do parallax (uma por arquivo, PNG transparente ou fundo preto) | `assets-src/scenes/nuvens/*.png` (apague os `nuvem-gerada-*.png`) |
+
+Para ficar nítido em Full HD, exporte as imagens com pelo menos 1920 px de largura (4:5 do
+celular: 1080×1350). Fontes menores são ampliadas no pipeline, o que não cria detalhe.
+
+## Medição (build local, 02/12/2026)
+
+Lighthouse mobile `/` (com pré-loader): Performance 96–97 · Acessibilidade 100 · Boas práticas 96 · SEO 100 · FCP 1,4 s · LCP 2,5 s · CLS 0 · 287 KiB.
+O LCP é o retrato 4:5 em qualidade alta (55 KiB no celular) sob o 4G lento simulado.
+Boas práticas perde só pelo 404 do script do Vercel Analytics, que só existe em produção.
+
+## v1
+
+A versão anterior (React + Vite) está em `legacy-v1/` e no backup
+`E:\projetos\Pessoal\portfolio-backup-2026-12-02`.
