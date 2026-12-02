@@ -9,11 +9,10 @@ interface Props {
 }
 const { lang } = Astro.props
 const t = copy[lang]
-// Cenas geradas por IA (prompts no DIRECTION.md). Enquanto não existirem, a seção usa só luz em CSS.
+// Cenas geradas por IA (prompts no DIRECTION.md), otimizadas por `npm run optimize:images`.
 const scene = img('scenes/ampulheta')
 const sky = img('scenes/transicao')
-const hasScene = scene !== null
-const hasBridge = sky !== null
+if (!scene || !sky) throw new Error('Rode `npm run optimize:images`: faltam scenes/ampulheta ou scenes/transicao')
 
 // Nuvens em camadas (fundo, meio, frente), como numa paisagem vista de cima: cada camada
 // anda numa velocidade no scroll e cada nuvem deriva um pouco para o lado.
@@ -53,12 +52,6 @@ const sceneAlt =
 ---
 
 <section class="impact relative isolate overflow-hidden rounded-t-panel bg-ink" aria-labelledby="impact-title" data-impact>
-  <!-- Linha de horizonte com marcas + (só no modo provisório; a cena já traz a dela) -->
-  {!hasScene && (<div class="pointer-events-none absolute inset-x-[6%] top-[46%] z-0 hidden h-px bg-gradient-to-r from-transparent via-white/20 to-transparent md:block" aria-hidden="true">
-    <span class="absolute -top-[7px] left-[12%] text-xs text-white/40">+</span>
-    <span class="absolute -top-[7px] right-[12%] text-xs text-white/40">+</span>
-  </div>)}
-
   <div class="wrap relative pt-24 md:pt-32">
     <h2 id="impact-title" class="text-center text-[clamp(1.9rem,4.2vw,3.6rem)] font-light uppercase leading-[1] tracking-[-0.01em]">
       {
@@ -73,32 +66,26 @@ const sceneAlt =
     </h2>
 
     <div class="relative mt-10 grid min-h-[30rem] items-end gap-10 pb-16 md:mt-0 md:min-h-[42rem] md:grid-cols-[1fr_minmax(0,30rem)_1fr] md:pb-20">
-      {
-        hasScene ? (
-          <div class="impact-scene pointer-events-none absolute -inset-x-[var(--gutter)] -top-16 -z-10 h-[24rem] md:-top-40 md:bottom-0 md:h-auto" data-impact-visual>
-            <picture>
-              <source type="image/avif" srcset={scene.srcset('avif')} sizes="100vw" />
-              <img
-                src={scene.src('webp')}
-                srcset={scene.srcset('webp')}
-                sizes="100vw"
-                width={scene.width}
-                height={scene.height}
-                loading="lazy"
-                decoding="async"
-                alt={sceneAlt}
-                class="size-full object-cover object-[50%_70%]"
-              />
-            </picture>
-          </div>
-        ) : (
-          <div class="impact-glow pointer-events-none absolute -inset-x-[20vw] -bottom-40 -z-10 h-[calc(100%+10rem)]" aria-hidden="true" data-impact-glow />
-        )
-      }
+      <div class="impact-scene pointer-events-none absolute -inset-x-[var(--gutter)] -top-16 -z-10 h-[24rem] md:-top-40 md:bottom-0 md:h-auto" data-impact-visual>
+        <picture>
+          <source type="image/avif" srcset={scene.srcset('avif')} sizes="100vw" />
+          <img
+            src={scene.src('webp')}
+            srcset={scene.srcset('webp')}
+            sizes="100vw"
+            width={scene.width}
+            height={scene.height}
+            loading="lazy"
+            decoding="async"
+            alt={sceneAlt}
+            class="size-full object-cover object-[50%_70%]"
+          />
+        </picture>
+      </div>
       <p class="reveal order-2 max-w-[16rem] text-sm leading-relaxed text-fg/80 md:order-1 md:mb-24">{t.impact.left}</p>
 
       <div class="order-1 mx-auto w-full max-w-[30rem] self-end md:order-2" aria-hidden="true">
-        {hasScene ? <div class="h-[18rem] md:h-[24rem]" /> : <div class="light-column mx-auto h-[22rem] w-full md:h-[30rem]" data-impact-visual />}
+        <div class="h-[18rem] md:h-[24rem]" />
       </div>
 
       <div class="reveal order-3 md:mb-24 md:justify-self-end">
@@ -135,21 +122,13 @@ const sceneAlt =
   </div>
 
   <!-- Ponte escuro → claro -->
-  <div
-    class:list={['bridge relative overflow-hidden', hasBridge ? 'h-[60vh] min-h-80 md:h-[85vh]' : 'mt-10 h-[34vh] min-h-56 md:mt-12 md:h-[48vh]']}
-    aria-hidden="true"
-    data-bridge
-  >
-    {
-      sky && (
-        <div class="absolute inset-x-0 -top-[8%] h-[116%]" data-bridge-back>
-          <picture>
-            <source type="image/avif" srcset={sky.srcset('avif')} sizes="100vw" />
-            <img src={sky.src('webp')} srcset={sky.srcset('webp')} sizes="100vw" alt="" loading="lazy" decoding="async" width={sky.width} height={sky.height} class="size-full object-cover object-[50%_65%]" />
-          </picture>
-        </div>
-      )
-    }
+  <div class="bridge relative h-[60vh] min-h-80 overflow-hidden md:h-[85vh]" aria-hidden="true" data-bridge>
+    <div class="absolute inset-x-0 -top-[8%] h-[116%]" data-bridge-back>
+      <picture>
+        <source type="image/avif" srcset={sky.srcset('avif')} sizes="100vw" />
+        <img src={sky.src('webp')} srcset={sky.srcset('webp')} sizes="100vw" alt="" loading="lazy" decoding="async" width={sky.width} height={sky.height} class="size-full object-cover object-[50%_65%]" />
+      </picture>
+    </div>
     <div class="bridge-fade absolute inset-0"></div>
     {
       layers.map((layer) => (
@@ -179,25 +158,8 @@ const sceneAlt =
 </section>
 
 <style>
-  .impact-glow {
-    background:
-      radial-gradient(45% 40% at 50% 72%, rgb(47 123 255 / 0.5) 0%, rgb(29 78 216 / 0.16) 45%, transparent 75%),
-      radial-gradient(22% 16% at 50% 70%, rgb(59 155 255 / 0.45) 0%, transparent 70%);
-  }
-  /* Provisório até a cena da ampulheta: um feixe de luz azul vindo de cima até um ponto de brilho. */
-  .light-column {
-    position: relative;
-    background:
-      radial-gradient(18% 10% at 50% 88%, rgb(255 255 255 / 0.9) 0%, rgb(147 197 253 / 0.5) 40%, transparent 100%),
-      radial-gradient(55% 22% at 50% 88%, rgb(59 155 255 / 0.7) 0%, transparent 70%),
-      linear-gradient(90deg, transparent 47%, rgb(147 197 253 / 0.55) 49.6%, #fff 50%, rgb(147 197 253 / 0.55) 50.4%, transparent 53%),
-      linear-gradient(90deg, transparent 38%, rgb(59 155 255 / 0.22) 50%, transparent 62%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 85%, transparent 100%);
-  }
+  /* Funde o céu ao preto da seção em cima e ao papel da seção seguinte embaixo. */
   .bridge-fade {
-    background: linear-gradient(180deg, var(--color-ink) 0%, rgb(10 26 58 / 0.95) 22%, rgb(59 155 255 / 0.4) 60%, var(--color-paper) 100%);
-  }
-  .bridge:has(img) .bridge-fade {
     background: linear-gradient(180deg, var(--color-ink) 0%, rgb(5 7 13 / 0) 22%, rgb(244 246 250 / 0) 88%, var(--color-paper) 100%);
   }
   /* Nuvens: posição e largura em % da ponte; no celular ficam ~1,7× maiores. */
@@ -280,12 +242,6 @@ const sceneAlt =
       ease: 'none',
       scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 5%', scrub: 0.6 },
     })
-    if (section.querySelector('[data-impact-glow]'))
-      gsap.fromTo('[data-impact-glow]', { opacity: 0.25 }, {
-        opacity: 1,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 10%', scrub: 0.6 },
-      })
 
     // Parallax em camadas na ponte: o céu desce devagar e as nuvens da frente sobem mais rápido.
     const bridge = section.querySelector('[data-bridge]')
