@@ -8,3 +8,20 @@ public/_dev/
 
 # Relatórios Lighthouse (gerados localmente)
 docs/lighthouse-*.json
+
+# Astro
+.astro/
+
+# v1 arquivada (assets brutos do Figma e páginas de dev)
+legacy-v1/public/figma-raw/
+legacy-v1/public/_dev/
+legacy-v1/package-lock.json
+
+# Assets de terceiros mantidos só como referência local (não publicar)
+assets-src/scenes/cloud-soft.png
+assets-src/scenes/cloud-voluminous.png
+# Saídas intermediárias/obsoletas, regeneradas por script
+assets-src/scenes/nuvens-camada.png
+assets-src/brand/logo-gp-alpha.png
+# Downloads originais das ferramentas de IA (a versão usada tem nome próprio)
+assets-src/**/Gemini_Generated_Image_*

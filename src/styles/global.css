@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Botões em pílula. Branco com ícone azul (primário) e contorno (secundário). */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    /* Deslocamento magnético (src/scripts/motion.ts); separado do transform do :active. */
+    translate: var(--mx, 0px) var(--my, 0px);
+    transition:
+      transform var(--dur-fast) var(--ease-out-quint),
+      background-color var(--dur) var(--ease-out-quint),
+      border-color var(--dur) var(--ease-out-quint);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: #fff;
+    color: var(--color-fg-dark);
+    padding: 0.3rem 0.3rem 0.3rem 1.25rem;
+  }
+  .btn-primary .btn-icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    background: radial-gradient(circle at 30% 30%, var(--color-glow), var(--color-accent));
+    color: #fff;
+    transition: transform var(--dur) var(--ease-out-quint);
+  }
+  .btn-dark {
+    background: var(--color-fg-dark);
+    color: #fff;
+    padding: 0.3rem 0.3rem 0.3rem 1.25rem;
+  }
+  .btn-dark .btn-icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    background: radial-gradient(circle at 30% 30%, var(--color-glow), var(--color-accent));
+    transition: transform var(--dur) var(--ease-out-quint);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover .btn-icon,
+    .btn-dark:hover .btn-icon {
+      transform: rotate(45deg);
+    }
+    .btn-ghost:hover {
+      background: rgb(255 255 255 / 0.08);
+      border-color: rgb(255 255 255 / 0.5);
+    }
+  }
+  .btn-ghost {
+    padding: 0 1.5rem;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    color: var(--color-fg);
+    backdrop-filter: blur(6px);
+  }
+
+  .pill-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Reveal no scroll: só opacity/transform; sem JS ou com reduced motion, fica visível. */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity var(--dur-slow) var(--ease-out-quint),
+      transform var(--dur-slow) var(--ease-out-quint);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}
+
+/* ---- Motion global (src/scripts/motion.ts) ---- */
+
+/* Lenis (scroll suave). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Palavras dos títulos com máscara: o respiro embaixo não corta acentos e descendentes. */
+.split-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  padding-top: 0.06em;
+  margin-top: -0.06em;
+}
+.split-wi {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Barra de progresso de leitura. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-glow));
+  box-shadow: 0 0 12px rgb(59 155 255 / 0.7);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    display: none;
+  }
+}
