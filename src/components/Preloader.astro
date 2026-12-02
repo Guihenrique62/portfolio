@@ -1,0 +1,200 @@
+---
+/**
+ * Pré-loader da home: uma linha de horizonte azul que se acende com o carregamento real
+ * (fonte + retrato do herói), contador e nome. Sai como uma cortina subindo e entrega a
+ * cena para a intro do herói (evento `gp:preloaded`).
+ *
+ * Só aparece na primeira visita da sessão e nunca com prefers-reduced-motion — quem decide
+ * é o script inline do <head> em Base.astro (classe `is-preloading` no <html>).
+ * Decorativo: aria-hidden; o conteúdo da página já está no DOM por baixo.
+ */
+import { owner, type Lang } from '../data/site'
+import Logo from './Logo.astro'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const tagline = lang === 'pt' ? 'Sites · Sistemas · Automações' : 'Websites · Systems · Automations'
+---
+
+<div class="preloader" aria-hidden="true" data-preloader>
+  <div class="pre-glow" data-pre-glow></div>
+
+  <div class="pre-row wrap pt-6 md:pt-8">
+    <span class="pre-mask"><span data-pre-up><Logo class="size-9 md:size-10" eager /></span></span>
+    <span class="pre-mask"><span class="text-xs uppercase tracking-[0.14em] text-fg-muted" data-pre-up>{tagline}</span></span>
+  </div>
+
+  <div class="pre-horizon">
+    <div class="wrap flex items-end justify-end pb-3">
+      <span class="pre-mask"><span class="pre-count tabular-nums" data-pre-up><span data-pre-count>0</span>%</span></span>
+    </div>
+    <div class="pre-line"><span class="pre-fill" data-pre-bar></span></div>
+  </div>
+
+  <div class="pre-row wrap items-end pb-8 md:pb-10">
+    <span class="pre-mask"><span class="pre-name" data-pre-up>Guilherme Porto</span></span>
+    <span class="pre-mask hidden md:block"><span class="text-xs uppercase tracking-[0.14em] text-fg-muted" data-pre-up>{owner.city} · BR</span></span>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    display: none;
+  }
+  :global(html.is-preloading) {
+    overflow: hidden;
+    /* Failsafe: se o script não rodar, a página destrava sozinha. */
+    animation: pre-unlock 0s 5s forwards;
+  }
+  :global(html.is-preloading) .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--color-ink);
+    color: var(--color-fg);
+    animation: pre-failsafe 0.6s 5s forwards;
+  }
+  @keyframes pre-unlock {
+    to {
+      overflow: visible;
+    }
+  }
+  @keyframes pre-failsafe {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  .pre-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+  }
+  .pre-mask {
+    display: inline-block;
+    overflow: hidden;
+    /* Respiro para a máscara não cortar o topo das maiúsculas nem os acentos. */
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+  }
+  .pre-mask > span {
+    display: inline-block;
+  }
+  .pre-horizon {
+    align-self: center;
+  }
+  .pre-count {
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .pre-name {
+    font-size: clamp(2.25rem, 8vw, 7.5rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+  /* Linha de horizonte: trilho apagado + luz azul que se acende da esquerda. */
+  .pre-line {
+    position: relative;
+    height: 1px;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .pre-fill {
+    position: absolute;
+    inset: 0;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, transparent, var(--color-accent) 25%, #fff 100%);
+    box-shadow:
+      0 0 14px 1px rgb(59 155 255 / 0.9),
+      0 0 60px 6px rgb(37 99 235 / 0.45);
+  }
+  .pre-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 40% at 50% 50%, rgb(37 99 235 / 0.22), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap'
+
+  const html = document.documentElement
+  const pre = document.querySelector<HTMLElement>('[data-preloader]')
+
+  if (pre && html.classList.contains('is-preloading')) {
+    try {
+      sessionStorage.setItem('gp-preloaded', '1')
+    } catch {}
+    // Assume o controle: desliga os failsafes de CSS.
+    html.style.animation = 'none'
+    pre.style.animation = 'none'
+
+    const count = pre.querySelector<HTMLElement>('[data-pre-count]')!
+    const bar = pre.querySelector<HTMLElement>('[data-pre-bar]')!
+    const glow = pre.querySelector<HTMLElement>('[data-pre-glow]')!
+    const ups = pre.querySelectorAll<HTMLElement>('[data-pre-up]')
+
+    // Progresso real: fonte e retrato do herói. Com teto de tempo para nunca prender a página.
+    const heroImg = document.querySelector<HTMLImageElement>('[data-hero-img]')
+    const imgReady = new Promise<void>((res) => {
+      if (!heroImg || (heroImg.complete && heroImg.naturalWidth)) return res()
+      heroImg.addEventListener('load', () => res(), { once: true })
+      heroImg.addEventListener('error', () => res(), { once: true })
+    })
+    let ready = false
+    Promise.all([document.fonts?.ready, imgReady]).then(() => (ready = true))
+    setTimeout(() => (ready = true), 3200)
+
+    gsap.set(ups, { yPercent: 110 })
+    gsap.to(ups, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 })
+    gsap.to(glow, { opacity: 1, duration: 1.4, ease: 'power2.out' })
+
+    const start = performance.now()
+    let shown = 0
+    const render = () => {
+      count.textContent = String(Math.round(shown))
+      bar.style.transform = `scaleX(${shown / 100})`
+    }
+    const tick = () => {
+      const t = (performance.now() - start) / 1000
+      // Enquanto carrega, avança devagar até 90%; pronto, corre para 100%. Mínimo de ~1,1 s na tela.
+      const target = ready ? 100 : Math.min(90, (t / 1.4) * 90)
+      shown += (target - shown) * 0.09
+      if (ready && t > 1.1 && shown > 99.4) {
+        shown = 100
+        render()
+        exit()
+        return
+      }
+      render()
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+
+    function exit() {
+      gsap
+        .timeline({ defaults: { ease: 'expo.inOut' } })
+        .to(bar, { scaleY: 3, duration: 0.25, ease: 'power2.out' })
+        .to(ups, { yPercent: -110, duration: 0.7, stagger: 0.04, ease: 'expo.in' }, 0.05)
+        .to(pre, { yPercent: -100, duration: 1.1 }, 0.55)
+        // O herói começa a intro enquanto a cortina ainda sobe.
+        .add(() => dispatchEvent(new Event('gp:preloaded')), 0.95)
+        .add(() => {
+          html.classList.remove('is-preloading')
+          pre!.remove()
+          window.__lenis?.start()
+        })
+    }
+  }
+</script>

@@ -1,0 +1,111 @@
+---
+import Icon from './Icon.astro'
+import { img } from '../lib/img'
+import { copy } from '../data/copy'
+import { whatsappHref, type Lang } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang]
+// Cena IA dividida nas 3 colunas (prompt 4 do DIRECTION.md); sem ela, horizonte de luz em CSS.
+const city = img('scenes/cidade')
+const hasScene = city !== null
+// A imagem ocupa 300% da largura de cada coluna. No celular (coluna ~360 px → ~1080 px de
+// imagem) basta a de 1280 em 1× e a de 1920 em 2×; no desktop, 1920 em 1× e a maior em 2×.
+const set = (w1: number, w2: number) =>
+  city
+    ? `image-set(url('${city.at(w1, 'avif')}') type('image/avif') 1x, url('${city.at(w2, 'avif')}') type('image/avif') 2x, url('${city.at(w1, 'webp')}') type('image/webp') 1x, url('${city.at(w2, 'webp')}') type('image/webp') 2x)`
+    : 'none'
+const cityVars = `--city-sm: ${set(1280, 1920)}; --city-lg: ${set(1920, 2752)};`
+---
+
+<section id="diferenciais" class="bg-paper px-3 pb-24 md:px-6 md:pb-32" aria-labelledby="why-title">
+  <div class="relative isolate overflow-hidden rounded-panel bg-ink px-[var(--gutter)] py-20 md:py-28">
+    <div class="mx-auto max-w-[var(--max)]">
+      <h2 id="why-title" class="reveal text-h2 font-medium uppercase" data-split>
+        {t.why.title.map((line) => <span class="block">{line + " "}</span>)}
+      </h2>
+
+      <ul class="mt-14 grid gap-4 md:grid-cols-3" style={hasScene ? cityVars : undefined} data-why-scenes data-stagger>
+        {
+          t.why.items.map((it, i) => (
+            <li class="reveal" style={`--i:${i}`}>
+              <article
+                class:list={[
+                  'why-col relative isolate flex h-full flex-col overflow-hidden rounded-card border border-glow/30 p-7',
+                  hasScene ? 'min-h-[26rem] md:min-h-[32rem]' : 'min-h-[13rem] md:min-h-[22rem]',
+                ]}
+              >
+                {hasScene ? (
+                  <div
+                    class="why-scene absolute inset-x-0 -bottom-[14%] -top-[14%] -z-10"
+                    data-parallax="-45"
+                    aria-hidden="true"
+                    style={`background-position: ${i * 50}% 100%;`}
+                  />
+                ) : (
+                  <div class="why-horizon absolute inset-x-0 bottom-0 -z-10 h-1/2" aria-hidden="true" />
+                )}
+                <h3 class="text-xl font-medium">{it.title}</h3>
+                <p class="mt-3 text-sm leading-relaxed text-fg/75">{it.text}</p>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-12 flex justify-center">
+        <a class="btn btn-primary" href={whatsappHref(t.whatsappMessage)} target="_blank" rel="noopener">
+          {t.cta}
+          <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why-col {
+    background: linear-gradient(180deg, rgb(10 16 32 / 0.9), rgb(5 7 13 / 0.6));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  /* Fundo pesado só carrega perto da tela (não disputa banda com o retrato do herói). Sem JS, carrega direto. */
+  :global(html:not(.js)) .why-scene,
+  .is-near .why-scene {
+    background-image: var(--city-sm);
+    background-size: 300% auto;
+    background-repeat: no-repeat;
+  }
+  @media (min-width: 768px) {
+    :global(html:not(.js)) .why-scene,
+    .is-near .why-scene {
+      background-image: var(--city-lg);
+    }
+  }
+  .why-horizon {
+    background:
+      radial-gradient(120% 60% at 50% 100%, rgb(59 155 255 / 0.55) 0%, rgb(29 78 216 / 0.2) 40%, transparent 70%),
+      repeating-linear-gradient(90deg, rgb(59 155 255 / 0.12) 0 1px, transparent 1px 28px);
+    mask-image: linear-gradient(0deg, #000 0%, transparent 100%);
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-why-scenes]')
+  if (list) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            list.classList.add('is-near')
+            io.disconnect()
+          }
+        },
+        { rootMargin: '800px 0px' },
+      )
+      io.observe(list)
+    } else list.classList.add('is-near')
+  }
+</script>

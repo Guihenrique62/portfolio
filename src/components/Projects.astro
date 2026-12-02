@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro'
+import ProjectCard from './ProjectCard.astro'
+import { copy } from '../data/copy'
+import { routes, type Lang } from '../data/site'
+import { getHomeProjects } from '../data/projects'
+import { hl } from '../lib/text'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang].projects
+const items = getHomeProjects(lang)
+---
+
+<section id="projetos" class="bg-paper pb-24 text-fg-dark md:pb-32" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="mx-auto max-w-[40rem] text-center">
+      <h2 id="projects-title" class="reveal text-h2 font-medium" data-split>
+        {t.title.map((line) => <span class="block" set:html={hl(line, 'text-accent') + ' '} />)}
+      </h2>
+      <p class="reveal mt-5 text-fg-dark-muted" style="--i:1">{t.lead}</p>
+    </div>
+
+    <div class="mt-14 grid gap-4 md:grid-cols-2 md:gap-5" data-stagger>
+      {items.map((p, i) => <ProjectCard lang={lang} project={p} i={i} />)}
+    </div>
+
+    <div class="mt-10 flex justify-center">
+      <a class="btn btn-dark" href={routes.projects[lang]}>
+        {t.all}
+        <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+      </a>
+    </div>
+  </div>
+</section>

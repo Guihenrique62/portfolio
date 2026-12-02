@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro'
+import { copy } from '../data/copy'
+import { whatsappHref, type Lang } from '../data/site'
+import { hl } from '../lib/text'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang]
+// Prova: miniaturas de projetos reais (não avatares de pessoas).
+const thumbs = ['clima-lar', 'cozinha-bussmeyer', 'marcena', 'lumina-detail']
+---
+
+<section class="bg-paper py-24 text-fg-dark md:py-32" aria-labelledby="think-title">
+  <div class="wrap grid gap-12 md:grid-cols-2 md:gap-16">
+    <div>
+      <span class="pill-label reveal text-fg-dark-muted">{t.think.label}</span>
+      <h2 id="think-title" class="reveal mt-6 text-h2 font-medium" style="--i:1" data-split>
+        {t.think.title.map((line) => <span class="block" set:html={hl(line, 'text-accent') + ' '} />)}
+      </h2>
+      <div class="reveal mt-8 flex items-center gap-3" style="--i:2">
+        <div class="flex -space-x-3">
+          {
+            thumbs.map((p) => (
+              <img
+                src={`/projects/thumb/${p}-80.webp`}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                class="size-10 rounded-full border-2 border-paper object-cover object-left-top"
+              />
+            ))
+          }
+        </div>
+        <span class="text-sm font-medium text-fg-dark-muted">{t.think.proof}</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col justify-end gap-5 text-[1.05rem] leading-relaxed text-fg-dark-muted">
+      <p class="reveal text-lg leading-relaxed text-fg-dark" data-scrub-words>{t.think.p1}</p>
+      <p class="reveal" style="--i:1">{t.think.p2}</p>
+      <div class="reveal mt-3" style="--i:2">
+        <a class="btn btn-dark" href={whatsappHref(t.whatsappMessage)} target="_blank" rel="noopener">
+          {t.cta}
+          <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

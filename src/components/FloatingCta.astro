@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+import { copy } from '../data/copy'
+import { whatsappHref, type Lang } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang]
+---
+
+<div class="floating fixed bottom-4 right-4 z-30 md:bottom-6 md:right-6" data-floating>
+  <div class="flex items-center gap-3 rounded-full border border-line-dark bg-ink/70 p-1.5 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-md">
+    <Logo class="size-10" />
+    <a class="btn btn-primary min-h-11 text-sm" href={whatsappHref(t.whatsappMessage)} target="_blank" rel="noopener">
+      {t.floating}
+      <span class="btn-icon size-9!"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .floating {
+    transition:
+      opacity var(--dur) var(--ease-out-quint),
+      transform var(--dur) var(--ease-out-quint);
+  }
+  :global(.js) .floating:not(.is-shown) {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+  }
+  :global(.js) .floating:not(.is-shown) a {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .floating {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Aparece depois que o herói sai da tela; some de novo perto do CTA final.
+  const el = document.querySelector<HTMLElement>('[data-floating]')
+  const hero = document.querySelector('[data-hero]')
+  const final = document.querySelector('[data-final-cta]')
+  if (el) {
+    if (!hero) el.classList.add('is-shown')
+    else {
+      let heroOut = false
+      let finalIn = false
+      const sync = () => el.classList.toggle('is-shown', heroOut && !finalIn)
+      new IntersectionObserver(([e]) => {
+        heroOut = !e.isIntersecting
+        sync()
+      }, { threshold: 0.15 }).observe(hero)
+      if (final)
+        new IntersectionObserver(([e]) => {
+          finalIn = e.isIntersecting
+          sync()
+        }).observe(final)
+    }
+  }
+</script>

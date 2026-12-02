@@ -1,0 +1,310 @@
+---
+import Icon from './Icon.astro'
+import { img, imgsUnder } from '../lib/img'
+import { copy } from '../data/copy'
+import { whatsappHref, type Lang } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang]
+// Cenas geradas por IA (prompts no DIRECTION.md). Enquanto não existirem, a seção usa só luz em CSS.
+const scene = img('scenes/ampulheta')
+const sky = img('scenes/transicao')
+const hasScene = scene !== null
+const hasBridge = sky !== null
+
+// Nuvens em camadas (fundo, meio, frente), como numa paisagem vista de cima: cada camada
+// anda numa velocidade no scroll e cada nuvem deriva um pouco para o lado.
+// l/t: posição em % da ponte; w: largura em % da ponte; s: qual sprite; dx: deriva lateral (%).
+const sprites = imgsUnder('scenes/nuvens/')
+const layout = {
+  back: [
+    { s: 0, l: -4, t: 47, w: 12, dx: 6 },
+    { s: 0, l: 7, t: 38, w: 13, dx: -5 },
+    { s: 2, l: 29, t: 44, w: 11, dx: 7 },
+    { s: 1, l: 51, t: 36, w: 14, dx: -6 },
+    { s: 3, l: 73, t: 42, w: 12, dx: 5 },
+    { s: 2, l: 89, t: 47, w: 10, dx: -7 },
+  ],
+  mid: [
+    { s: 1, l: -7, t: 53, w: 30, dx: -4 },
+    { s: 3, l: 21, t: 58, w: 26, dx: 5 },
+    { s: 0, l: 43, t: 50, w: 34, dx: -3 },
+    { s: 2, l: 69, t: 56, w: 30, dx: 4 },
+    { s: 1, l: 88, t: 61, w: 24, dx: -5 },
+  ],
+  front: [
+    { s: 3, l: -9, t: 72, w: 38, dx: -3 },
+    { s: 1, l: 23, t: 79, w: 40, dx: 3 },
+    { s: 0, l: 55, t: 74, w: 38, dx: -2 },
+    { s: 2, l: 82, t: 80, w: 34, dx: 3 },
+  ],
+}
+const layers = sprites.length
+  ? (Object.entries(layout) as [keyof typeof layout, (typeof layout)['back']][]).map(([name, items]) => ({
+      name,
+      items: items.map((c) => ({ ...c, img: sprites[c.s % sprites.length] })),
+    }))
+  : []
+const sceneAlt =
+  lang === 'pt' ? 'Ampulheta de vidro com areia azul luminosa sobre uma pedra escura' : 'Glass hourglass with glowing blue sand on a dark rock'
+---
+
+<section class="impact relative isolate overflow-hidden rounded-t-panel bg-ink" aria-labelledby="impact-title" data-impact>
+  <!-- Linha de horizonte com marcas + (só no modo provisório; a cena já traz a dela) -->
+  {!hasScene && (<div class="pointer-events-none absolute inset-x-[6%] top-[46%] z-0 hidden h-px bg-gradient-to-r from-transparent via-white/20 to-transparent md:block" aria-hidden="true">
+    <span class="absolute -top-[7px] left-[12%] text-xs text-white/40">+</span>
+    <span class="absolute -top-[7px] right-[12%] text-xs text-white/40">+</span>
+  </div>)}
+
+  <div class="wrap relative pt-24 md:pt-32">
+    <h2 id="impact-title" class="text-center text-[clamp(1.9rem,4.2vw,3.6rem)] font-light uppercase leading-[1] tracking-[-0.01em]">
+      {
+        t.impact.title.map((line) => (
+          <span class="block overflow-hidden">
+            <span class="block" data-impact-line>
+              {line + " "}
+            </span>
+          </span>
+        ))
+      }
+    </h2>
+
+    <div class="relative mt-10 grid min-h-[30rem] items-end gap-10 pb-16 md:mt-0 md:min-h-[42rem] md:grid-cols-[1fr_minmax(0,30rem)_1fr] md:pb-20">
+      {
+        hasScene ? (
+          <div class="impact-scene pointer-events-none absolute -inset-x-[var(--gutter)] -top-16 -z-10 h-[24rem] md:-top-40 md:bottom-0 md:h-auto" data-impact-visual>
+            <picture>
+              <source type="image/avif" srcset={scene.srcset('avif')} sizes="100vw" />
+              <img
+                src={scene.src('webp')}
+                srcset={scene.srcset('webp')}
+                sizes="100vw"
+                width={scene.width}
+                height={scene.height}
+                loading="lazy"
+                decoding="async"
+                alt={sceneAlt}
+                class="size-full object-cover object-[50%_70%]"
+              />
+            </picture>
+          </div>
+        ) : (
+          <div class="impact-glow pointer-events-none absolute -inset-x-[20vw] -bottom-40 -z-10 h-[calc(100%+10rem)]" aria-hidden="true" data-impact-glow />
+        )
+      }
+      <p class="reveal order-2 max-w-[16rem] text-sm leading-relaxed text-fg/80 md:order-1 md:mb-24">{t.impact.left}</p>
+
+      <div class="order-1 mx-auto w-full max-w-[30rem] self-end md:order-2" aria-hidden="true">
+        {hasScene ? <div class="h-[18rem] md:h-[24rem]" /> : <div class="light-column mx-auto h-[22rem] w-full md:h-[30rem]" data-impact-visual />}
+      </div>
+
+      <div class="reveal order-3 md:mb-24 md:justify-self-end">
+        <p class="max-w-[15rem] text-sm leading-relaxed text-fg/80">
+          {t.impact.right.map((l) => <span class="block">{l}</span>)}
+        </p>
+        <a class="btn btn-primary mt-5" href={whatsappHref(t.whatsappMessage)} target="_blank" rel="noopener">
+          {t.cta}
+          <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Números -->
+  <div class="wrap">
+    <dl class="grid grid-cols-2 border-y border-line-dark md:grid-cols-4">
+      {
+        t.stats.map((s, i) => (
+          <div class:list={['reveal border-line-dark px-4 py-8 md:px-6 md:py-10', i % 2 === 1 && 'border-l', i === 2 && 'md:border-l', i > 1 && 'border-t md:border-t-0']} style={`--i:${i}`}>
+            <dt class="sr-only">{s.label}</dt>
+            <dd class="text-[clamp(2.25rem,4vw,3.25rem)] font-light leading-none tabular-nums">
+              {s.prefix}
+              <span data-count={s.value}>{s.value}</span>
+              {s.suffix}
+            </dd>
+            <dd class="mt-3 max-w-[12rem] text-sm text-fg-muted" aria-hidden="true">
+              {s.label}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <!-- Ponte escuro → claro -->
+  <div
+    class:list={['bridge relative overflow-hidden', hasBridge ? 'h-[60vh] min-h-80 md:h-[85vh]' : 'mt-10 h-[34vh] min-h-56 md:mt-12 md:h-[48vh]']}
+    aria-hidden="true"
+    data-bridge
+  >
+    {
+      sky && (
+        <div class="absolute inset-x-0 -top-[8%] h-[116%]" data-bridge-back>
+          <picture>
+            <source type="image/avif" srcset={sky.srcset('avif')} sizes="100vw" />
+            <img src={sky.src('webp')} srcset={sky.srcset('webp')} sizes="100vw" alt="" loading="lazy" decoding="async" width={sky.width} height={sky.height} class="size-full object-cover object-[50%_65%]" />
+          </picture>
+        </div>
+      )
+    }
+    <div class="bridge-fade absolute inset-0"></div>
+    {
+      layers.map((layer) => (
+        <div class:list={['cloud-layer absolute inset-0', `cloud-layer--${layer.name}`]} data-cloud-layer={layer.name}>
+          {layer.items.map((c) => (
+            <picture class="cloud absolute" style={`--l:${c.l}; --t:${c.t}; --w:${c.w}`} data-dx={c.dx}>
+              <source type="image/avif" srcset={c.img.srcset('avif')} sizes={`(min-width: 768px) ${c.w}vw, ${Math.round(c.w * 1.7)}vw`} />
+              <img
+                src={c.img.at(720, 'webp')}
+                srcset={c.img.srcset('webp')}
+                sizes={`(min-width: 768px) ${c.w}vw, ${Math.round(c.w * 1.7)}vw`}
+                width={c.img.width}
+                height={c.img.height}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="block h-auto w-full"
+              />
+            </picture>
+          ))}
+        </div>
+      ))
+    }
+    <!-- As nuvens da frente se desfazem no papel da seção seguinte, sem linha de corte. -->
+    {layers.length > 0 && <div class="bridge-paper pointer-events-none absolute inset-x-0 bottom-0 h-[34%]" />}
+  </div>
+</section>
+
+<style>
+  .impact-glow {
+    background:
+      radial-gradient(45% 40% at 50% 72%, rgb(47 123 255 / 0.5) 0%, rgb(29 78 216 / 0.16) 45%, transparent 75%),
+      radial-gradient(22% 16% at 50% 70%, rgb(59 155 255 / 0.45) 0%, transparent 70%);
+  }
+  /* Provisório até a cena da ampulheta: um feixe de luz azul vindo de cima até um ponto de brilho. */
+  .light-column {
+    position: relative;
+    background:
+      radial-gradient(18% 10% at 50% 88%, rgb(255 255 255 / 0.9) 0%, rgb(147 197 253 / 0.5) 40%, transparent 100%),
+      radial-gradient(55% 22% at 50% 88%, rgb(59 155 255 / 0.7) 0%, transparent 70%),
+      linear-gradient(90deg, transparent 47%, rgb(147 197 253 / 0.55) 49.6%, #fff 50%, rgb(147 197 253 / 0.55) 50.4%, transparent 53%),
+      linear-gradient(90deg, transparent 38%, rgb(59 155 255 / 0.22) 50%, transparent 62%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 85%, transparent 100%);
+  }
+  .bridge-fade {
+    background: linear-gradient(180deg, var(--color-ink) 0%, rgb(10 26 58 / 0.95) 22%, rgb(59 155 255 / 0.4) 60%, var(--color-paper) 100%);
+  }
+  .bridge:has(img) .bridge-fade {
+    background: linear-gradient(180deg, var(--color-ink) 0%, rgb(5 7 13 / 0) 22%, rgb(244 246 250 / 0) 88%, var(--color-paper) 100%);
+  }
+  /* Nuvens: posição e largura em % da ponte; no celular ficam ~1,7× maiores. */
+  .cloud {
+    --k: 1.7;
+    left: calc(var(--l) * 1% - (var(--k) - 1) * var(--w) * 0.5%);
+    top: calc(var(--t) * 1%);
+    width: calc(var(--w) * var(--k) * 1%);
+    will-change: transform;
+  }
+  @media (min-width: 768px) {
+    .cloud {
+      --k: 1;
+    }
+  }
+  .cloud-layer {
+    will-change: transform;
+  }
+  .bridge-paper {
+    background: linear-gradient(180deg, rgb(244 246 250 / 0) 0%, rgb(244 246 250 / 0.55) 45%, var(--color-paper) 92%);
+  }
+  .cloud-layer--back {
+    opacity: 0.7;
+  }
+  .cloud-layer--mid {
+    opacity: 0.92;
+  }
+  /* A cena da ampulheta se funde ao preto nas quatro bordas. */
+  .impact-scene {
+    mask-image:
+      linear-gradient(180deg, transparent 0%, #000 22%, #000 80%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-composite: intersect;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+  const section = document.querySelector<HTMLElement>('[data-impact]')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Contagem dos números (vale com ou sem GSAP; reduced motion mostra o valor final).
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]')
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const el = e.target as HTMLElement
+          const end = Number(el.dataset.count)
+          const obj = { v: 0 }
+          gsap.to(obj, { v: end, duration: 1.4, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(obj.v))) })
+          io.unobserve(el)
+        }
+      },
+      { threshold: 0.6 },
+    )
+    counters.forEach((c) => {
+      c.textContent = '0'
+      io.observe(c)
+    })
+  }
+
+  if (section && !reduce) {
+    gsap.registerPlugin(ScrollTrigger)
+    const lines = section.querySelectorAll('[data-impact-line]')
+    gsap.from(lines, {
+      yPercent: 105,
+      duration: 0.9,
+      stagger: 0.1,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: section, start: 'top 70%' },
+    })
+    // A cena sobe e acende conforme atravessa a tela.
+    gsap.fromTo('[data-impact-visual]', { y: 80, opacity: 0.3 }, {
+      y: 0,
+      opacity: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 5%', scrub: 0.6 },
+    })
+    if (section.querySelector('[data-impact-glow]'))
+      gsap.fromTo('[data-impact-glow]', { opacity: 0.25 }, {
+        opacity: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 10%', scrub: 0.6 },
+      })
+
+    // Parallax em camadas na ponte: o céu desce devagar e as nuvens da frente sobem mais rápido.
+    const bridge = section.querySelector('[data-bridge]')
+    if (bridge) {
+      const st = { trigger: bridge, start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+      const back = bridge.querySelector('[data-bridge-back]')
+      if (back) gsap.fromTo(back, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: st })
+      // Quanto mais perto, mais rápido: fundo quase parado, frente sobe bem mais que o scroll.
+      const speed = { back: 6, mid: 16, front: 34 } as const
+      bridge.querySelectorAll<HTMLElement>('[data-cloud-layer]').forEach((layer) => {
+        const v = speed[layer.dataset.cloudLayer as keyof typeof speed] ?? 10
+        gsap.fromTo(layer, { yPercent: v }, { yPercent: -v, ease: 'none', scrollTrigger: st })
+        // Cada nuvem escorrega para o lado e a camada da frente cresce um pouco: sensação de passar por elas.
+        layer.querySelectorAll<HTMLElement>('.cloud').forEach((c) => {
+          const dx = Number(c.dataset.dx) || 0
+          gsap.fromTo(c, { xPercent: -dx }, { xPercent: dx, ease: 'none', scrollTrigger: st })
+        })
+        if (layer.dataset.cloudLayer === 'front') gsap.fromTo(layer, { scale: 1 }, { scale: 1.08, ease: 'none', scrollTrigger: st })
+      })
+    }
+  }
+</script>

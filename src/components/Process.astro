@@ -1,0 +1,167 @@
+---
+import { copy } from '../data/copy'
+import type { Lang } from '../data/site'
+import { hl } from '../lib/text'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang].process
+// Desktop: 1-2-3 na primeira linha e 6-5-4 na segunda (a linha serpenteia).
+const place = ['md:col-start-1 md:row-start-1', 'md:col-start-2 md:row-start-1', 'md:col-start-3 md:row-start-1', 'md:col-start-3 md:row-start-2', 'md:col-start-2 md:row-start-2', 'md:col-start-1 md:row-start-2']
+---
+
+<section id="processo" class="process-bg relative bg-paper py-24 text-fg-dark md:py-32" aria-labelledby="process-title">
+  <div class="wrap">
+    <h2 id="process-title" class="reveal text-h2 font-medium" data-split>
+      {t.title.map((line) => <span class="block" set:html={hl(line, 'text-accent') + ' '} />)}
+    </h2>
+
+    <div class="relative mt-16" data-process>
+      <svg class="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden="true">
+        <path class="track" d="" fill="none" stroke="currentColor" stroke-width="2" data-track></path>
+        <path class="fill" d="" fill="none" stroke="currentColor" stroke-width="2" pathLength="1" data-fill></path>
+      </svg>
+      <ol class="relative grid gap-x-10 gap-y-12 md:grid-cols-3 md:gap-y-20">
+        {
+          t.steps.map((s, i) => (
+            <li class:list={['step relative pl-16 md:pl-0', place[i]]} data-step>
+              <span class="dot absolute left-0 top-0 grid size-11 place-items-center rounded-full text-sm font-semibold md:static" data-dot>
+                {i + 1}
+              </span>
+              <h3 class="text-lg font-medium md:mt-6">{s.title}</h3>
+              <p class="mt-2 max-w-[17rem] text-sm leading-relaxed text-fg-dark-muted">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .track {
+    color: rgb(37 99 235 / 0.18);
+  }
+  .fill {
+    color: var(--color-accent);
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--p, 1));
+  }
+  .dot {
+    background: radial-gradient(circle at 30% 30%, var(--color-glow), var(--color-accent-strong));
+    color: #fff;
+    box-shadow: 0 0 0 6px var(--color-paper);
+    transition:
+      opacity var(--dur) var(--ease-out-quint),
+      transform var(--dur) var(--ease-out-quint);
+  }
+  .step h3,
+  .step p {
+    transition: opacity var(--dur) var(--ease-out-quint);
+  }
+  :global(.js) [data-process].is-live .step:not(.is-on) .dot {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  :global(.js) [data-process].is-live .step:not(.is-on) h3,
+  :global(.js) [data-process].is-live .step:not(.is-on) p {
+    opacity: 0.4;
+  }
+  /* Grade decorativa clara ao fundo, à direita. */
+  .process-bg::before {
+    content: '';
+    position: absolute;
+    inset: 4rem 0 4rem 45%;
+    background-image:
+      linear-gradient(rgb(37 99 235 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(37 99 235 / 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(70% 70% at 70% 40%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  // Desenha a linha passando pelos círculos (na ordem 1→6) e a preenche conforme o scroll.
+  const root = document.querySelector<HTMLElement>('[data-process]')
+  if (root) {
+    const track = root.querySelector<SVGPathElement>('[data-track]')!
+    const fill = root.querySelector<SVGPathElement>('[data-fill]')!
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')]
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let marks: number[] = []
+
+    const build = () => {
+      const box = root.getBoundingClientRect()
+      const pts = steps.map((s) => {
+        const r = s.querySelector('[data-dot]')!.getBoundingClientRect()
+        return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 }
+      })
+      const R = 28
+      const right = box.width + 8
+      let d = `M ${pts[0].x} ${pts[0].y}`
+      const segs: string[] = []
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1]
+        const b = pts[i]
+        if (Math.abs(a.y - b.y) > 4 && Math.abs(a.x - b.x) < 4 && a.x > box.width / 2) {
+          // Curva pela borda direita (linha 1 → linha 2 no desktop).
+          segs.push(`H ${right - R} Q ${right} ${a.y} ${right} ${a.y + R} V ${b.y - R} Q ${right} ${b.y} ${right - R} ${b.y} H ${b.x}`)
+        } else if (Math.abs(a.y - b.y) > 4 && Math.abs(a.x - b.x) > 4) {
+          segs.push(`L ${b.x} ${b.y}`)
+        } else {
+          segs.push(Math.abs(a.y - b.y) > 4 ? `V ${b.y}` : `H ${b.x}`)
+        }
+      }
+      d += ' ' + segs.join(' ')
+      track.setAttribute('d', d)
+      fill.setAttribute('d', d)
+      // Fração do caminho em que cada passo é alcançado.
+      const total = track.getTotalLength()
+      marks = pts.map((p) => {
+        let lo = 0
+        let hi = total
+        // Busca o comprimento cujo ponto é mais próximo do círculo.
+        let best = 0
+        let bestD = Infinity
+        for (let l = lo; l <= hi; l += total / 400) {
+          const q = track.getPointAtLength(l)
+          const dd = (q.x - p.x) ** 2 + (q.y - p.y) ** 2
+          if (dd < bestD) {
+            bestD = dd
+            best = l
+          }
+        }
+        return best / total
+      })
+    }
+
+    const update = () => {
+      const r = root.getBoundingClientRect()
+      const vh = innerHeight
+      const p = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / (r.height + vh * 0.1)))
+      root.style.setProperty('--p', String(p))
+      steps.forEach((s, i) => s.classList.toggle('is-on', p >= marks[i] - 0.001))
+    }
+
+    build()
+    if (!reduce) {
+      root.classList.add('is-live')
+      let raf = 0
+      const onScroll = () => {
+        cancelAnimationFrame(raf)
+        raf = requestAnimationFrame(update)
+      }
+      addEventListener('scroll', onScroll, { passive: true })
+      update()
+    } else {
+      root.style.setProperty('--p', '1')
+    }
+    new ResizeObserver(() => {
+      build()
+      if (!reduce) update()
+    }).observe(root)
+  }
+</script>

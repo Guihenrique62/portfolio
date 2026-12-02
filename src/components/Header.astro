@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+import { copy } from '../data/copy'
+import { routes, type Lang, type RouteKey } from '../data/site'
+
+interface Props {
+  lang: Lang
+  route: RouteKey
+  /** Na home os links são âncoras; nas outras páginas apontam para a home + âncora. */
+  onHome?: boolean
+}
+const { lang, route, onHome = false } = Astro.props
+const t = copy[lang]
+const base = onHome ? '' : routes.home[lang]
+const href = (id: string) => `${base === '/' ? '' : base}#${id}`
+---
+
+<header class="absolute inset-x-0 top-0 z-40">
+  <div class="wrap flex items-center justify-between gap-4 pt-5 md:pt-7">
+    <div class="flex items-center gap-3">
+    <a href={routes.home[lang]} class="flex items-center gap-2.5 rounded-xl text-sm font-semibold tracking-wide">
+      <Logo class="size-10 md:size-11" eager />
+      <span class="md:sr-only">Guilherme Porto</span>
+    </a>
+    <nav aria-label={t.a11y.nav} class="hidden md:block">
+      <ul class="flex items-center gap-1 rounded-full p-1 text-sm">
+        {
+          t.nav.map((item, i) => (
+            <li>
+              <a
+                href={href(item.id)}
+                class:list={[
+                  'nav-link inline-flex min-h-10 items-center rounded-full px-4 transition-colors duration-200',
+                  i === 0 && onHome ? 'bg-white text-fg-dark' : 'text-fg/85 hover:text-fg',
+                ]}
+                aria-current={i === 0 && onHome ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div
+        role="group"
+        aria-label={t.a11y.lang}
+        class="flex items-center gap-1 rounded-full border border-line-dark bg-ink/40 p-1 text-xs font-semibold backdrop-blur"
+      >
+        {
+          (['pt', 'en'] as const).map((l) => (
+            <a
+              href={routes[route][l]}
+              hreflang={l === 'pt' ? 'pt-BR' : 'en'}
+              lang={l === 'pt' ? 'pt-BR' : 'en'}
+              aria-current={l === lang ? 'true' : undefined}
+              class:list={[
+                'grid size-9 place-items-center rounded-full uppercase transition-colors',
+                l === lang ? 'bg-white text-fg-dark' : 'text-fg/75 hover:text-fg',
+              ]}
+            >
+              {l}
+            </a>
+          ))
+        }
+      </div>
+
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full border border-line-dark bg-ink/40 backdrop-blur md:hidden"
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+        data-menu-open
+      >
+        <span class="sr-only">{t.a11y.openMenu}</span>
+        <Icon name="solar:hamburger-menu-linear" class="size-6" />
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="menu-mobile"
+    class="menu-panel fixed inset-0 z-50 flex flex-col bg-ink/95 px-6 pb-10 pt-6 backdrop-blur-md md:hidden"
+    hidden
+  >
+    <div class="flex items-center justify-between">
+      <span class="flex items-center gap-2.5 text-sm font-semibold tracking-wide"><Logo class="size-10" />Guilherme Porto</span>
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line-dark" data-menu-close>
+        <span class="sr-only">{t.a11y.closeMenu}</span>
+        <Icon name="solar:close-circle-linear" class="size-6" />
+      </button>
+    </div>
+    <ul class="mt-12 flex flex-col gap-2 text-3xl font-medium">
+      {
+        t.nav.map((item) => (
+          <li>
+            <a href={href(item.id)} class="block py-2" data-menu-link>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<script>
+  const panel = document.getElementById('menu-mobile')
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')
+  if (panel && openBtn && closeBtn) {
+    const set = (open: boolean) => {
+      panel.hidden = !open
+      openBtn.setAttribute('aria-expanded', String(open))
+      document.body.style.overflow = open ? 'hidden' : ''
+      ;(open ? closeBtn : openBtn).focus()
+    }
+    openBtn.addEventListener('click', () => set(true))
+    closeBtn.addEventListener('click', () => set(false))
+    panel.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => set(false)))
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) set(false)
+    })
+  }
+</script>

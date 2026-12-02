@@ -1,0 +1,29 @@
+---
+/**
+ * Ícone Solar (Iconify) inline, resolvido no build — zero JS.
+ * Uso: <Icon name="solar:arrow-right-up-linear" class="size-5" />
+ */
+import { getIconData, iconToSVG, iconToHTML, replaceIDs } from '@iconify/utils'
+import solar from '@iconify-json/solar/icons.json'
+
+interface Props {
+  name: string
+  class?: string
+  label?: string
+}
+
+const { name, class: className = 'size-5', label } = Astro.props
+const id = name.replace(/^solar:/, '')
+const data = getIconData(solar as Parameters<typeof getIconData>[0], id)
+if (!data) throw new Error(`Ícone Solar não encontrado: ${name}`)
+const svg = iconToSVG(data, { height: 'auto' })
+const attrs: Record<string, string> = {
+  ...svg.attributes,
+  class: className,
+  fill: 'currentColor',
+  ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true', focusable: 'false' }),
+}
+const html = iconToHTML(replaceIDs(svg.body), attrs)
+---
+
+<Fragment set:html={html} />

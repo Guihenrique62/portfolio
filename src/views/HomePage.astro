@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro'
+import Header from '../components/Header.astro'
+import Hero from '../components/Hero.astro'
+import Think from '../components/Think.astro'
+import Impact from '../components/Impact.astro'
+import Services from '../components/Services.astro'
+import Projects from '../components/Projects.astro'
+import Process from '../components/Process.astro'
+import Why from '../components/Why.astro'
+import Faq from '../components/Faq.astro'
+import Footer from '../components/Footer.astro'
+import FloatingCta from '../components/FloatingCta.astro'
+import { copy } from '../data/copy'
+import { siteUrl, type Lang } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = copy[lang]
+const service = {
+  '@type': 'ProfessionalService',
+  '@id': `${siteUrl}/#service`,
+  name: 'Guilherme Porto',
+  url: siteUrl,
+  founder: { '@id': `${siteUrl}/#person` },
+  logo: `${siteUrl}/brand/logo-gp-512.png`,
+  image: `${siteUrl}/brand/logo-gp-512.png`,
+  areaServed: 'BR',
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: t.services.label,
+    itemListElement: t.services.items.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.title, description: s.text },
+    })),
+  },
+}
+const faq = {
+  '@type': 'FAQPage',
+  mainEntity: t.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}
+---
+
+<Base lang={lang} route="home" title={t.meta.title} description={t.meta.description} preloadHero jsonLd={[service, faq]}>
+  <Header lang={lang} route="home" onHome />
+  <main id="conteudo">
+    <Hero lang={lang} />
+    <Think lang={lang} />
+    <Impact lang={lang} />
+    <Services lang={lang} />
+    <Projects lang={lang} />
+    <Process lang={lang} />
+    <Why lang={lang} />
+    <Faq lang={lang} />
+  </main>
+  <Footer lang={lang} onHome />
+  <FloatingCta lang={lang} />
+</Base>

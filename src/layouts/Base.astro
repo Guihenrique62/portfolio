@@ -1,0 +1,130 @@
+---
+import { img } from '../lib/img'
+import '../styles/global.css'
+import Analytics from '@vercel/analytics/astro'
+import Preloader from '../components/Preloader.astro'
+import { copy } from '../data/copy'
+import { links, owner, routes, siteUrl, type Lang, type RouteKey } from '../data/site'
+
+interface Props {
+  lang: Lang
+  route: RouteKey
+  title: string
+  description: string
+  /** Pré-carrega o retrato do herói (só na home). */
+  preloadHero?: boolean
+  jsonLd?: Record<string, unknown>[]
+}
+
+const { lang, route, title, description, preloadHero = false, jsonLd = [] } = Astro.props
+const t = copy[lang]
+const canonical = siteUrl + routes[route][lang].replace(/^\/$/, '')
+const alt = (l: Lang) => siteUrl + routes[route][l].replace(/^\/$/, '')
+const ogImage = `${siteUrl}/og-image.png`
+
+const person = {
+  '@type': 'Person',
+  '@id': `${siteUrl}/#person`,
+  name: 'Guilherme Porto',
+  jobTitle: lang === 'pt' ? 'Desenvolvedor de sites, sistemas e automações' : 'Website, systems and automation developer',
+  url: siteUrl,
+  email: `mailto:${links.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: owner.city, addressRegion: owner.region, addressCountry: owner.country },
+  sameAs: [links.instagram, links.linkedin, links.github, links.tiktok],
+}
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: siteUrl, name: 'Guilherme Porto', inLanguage: t.htmlLang },
+    person,
+    { '@type': 'WebPage', url: canonical, name: title, description, inLanguage: t.htmlLang, isPartOf: { '@id': `${siteUrl}/#website` } },
+    ...jsonLd,
+  ],
+}
+---
+
+<!doctype html>
+<html lang={t.htmlLang} data-route={route}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={alt('pt')} />
+    <link rel="alternate" hreflang="en" href={alt('en')} />
+    <link rel="alternate" hreflang="x-default" href={alt('pt')} />
+    <meta name="theme-color" content="#05070d" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Guilherme Porto" />
+    <meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preload" href="/fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {
+      preloadHero && (
+        <>
+          <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            media="(min-width: 768px)"
+            imagesrcset={img('hero/retrato')!.srcset('avif')}
+            imagesizes="100vw"
+            fetchpriority="high"
+          />
+          <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            media="(max-width: 767px)"
+            imagesrcset={img('hero/retrato-mobile')!.srcset('avif')}
+            imagesizes="100vw"
+            fetchpriority="high"
+          />
+        </>
+      )
+    }
+
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    {
+      preloadHero && (
+        <script is:inline>
+          try {
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('gp-preloaded'))
+              document.documentElement.classList.add('is-preloading')
+          } catch (e) {}
+        </script>
+      )
+    }
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    {preloadHero && <Preloader lang={lang} />}
+    <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
+    <a
+      href="#conteudo"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-fg-dark"
+      >{t.a11y.skip}</a
+    >
+    <slot />
+    <Analytics />
+    <script>
+      import { initMotion } from '../scripts/motion'
+      initMotion()
+    </script>
+  </body>
+</html>
