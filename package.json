@@ -10,7 +10,8 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "clouds": "node scripts/generate-cloud-sprites.mjs",
     "fonts": "node scripts/copy-fonts.mjs",
-    "brand": "node scripts/brand-icons.mjs"
+    "brand": "node scripts/brand-icons.mjs",
+    "og": "node scripts/og-image.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

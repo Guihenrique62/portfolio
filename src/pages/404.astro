@@ -1,0 +1,53 @@
+---
+/**
+ * Página 404 (a Vercel serve dist/404.html para qualquer endereço inexistente).
+ * Uma página só para os dois idiomas: o texto principal em português e uma linha em inglês.
+ * Fica fora do índice (noindex) e do sitemap.
+ */
+import Base from '../layouts/Base.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import Icon from '../components/Icon.astro'
+import { copy } from '../data/copy'
+import { routes } from '../data/site'
+import { hl } from '../lib/text'
+
+const t = copy.pt.notFound
+const en = copy.en.notFound
+---
+
+<Base lang="pt" route="home" title={t.metaTitle} description={t.metaDescription} noindex>
+  <Header lang="pt" route="home" />
+  <main id="conteudo" class="bg-ink text-fg">
+    <section class="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-20 pt-36 md:pt-44">
+      <div class="nf-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="text-xs uppercase tracking-[0.14em] text-fg-muted">Erro 404</p>
+        <h1 class="mt-6 text-display font-medium uppercase" data-split>
+          {t.title.map((line) => <span class="block" set:html={hl(line, 'text-glow') + ' '} />)}
+        </h1>
+        <p class="mt-6 max-w-[32rem] text-fg/75">{t.lead}</p>
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+          <a class="btn btn-primary" href={routes.home.pt}>
+            {t.home}
+            <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+          </a>
+          <a class="inline-flex min-h-11 items-center gap-2 text-sm text-fg/80 hover:text-fg" href={routes.projects.pt}>
+            {t.projects}
+            <Icon name="solar:arrow-right-linear" class="size-4" />
+          </a>
+        </div>
+        <p class="mt-14 text-sm text-fg-muted" lang="en">
+          {en.title.join(' ').replace(/[{}]/g, '')}. <a class="underline underline-offset-4 hover:text-fg" href={routes.home.en}>{en.home}</a>
+        </p>
+      </div>
+    </section>
+  </main>
+  <Footer lang="pt" />
+</Base>
+
+<style>
+  .nf-glow {
+    background: radial-gradient(55% 45% at 80% 70%, rgb(37 99 235 / 0.28), transparent 70%);
+  }
+</style>

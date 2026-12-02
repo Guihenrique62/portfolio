@@ -89,6 +89,7 @@ Com prefers-reduced-motion: sem pré-loader, sem Lenis, tudo na posição final.
 | Diferenciais | IA (prompt 4), fonte 2752×1536 | própria | AVIF/WebP 1280/1920/2752 (carrega só perto da seção) | decorativa (`alt=""`) |
 | Nuvens do parallax (sprites) | **Provisórias:** geradas por script próprio (`npm run clouds`, campo de densidade + ruído, sem imagem de terceiros), 02/12/2026. Trocar pelas do prompt 5 | própria | PNG com alfa → AVIF/WebP 360/720/~1100 | decorativa (`alt=""`) |
 | Logo "GP" | IA (prompt 6), recebida em 02/12/2026 como JPG 2048×2048; cantos recortados por `npm run brand` | própria | favicon.ico 16/32/48, apple-touch 180, ícones 192/512, AVIF/WebP 96/160 na página | decorativa ao lado do nome |
+| Imagem de compartilhamento (OG) | Montada por `npm run og` a partir do retrato do herói, da logo e da fonte Urbanist | própria | 1200×630 JPEG, PT e EN | "Guilherme Porto — sites, sistemas e automações sob medida" |
 | Projetos | prints próprios anonimizados | próprios | já otimizados | nome do projeto + tipo |
 
 Qualidade de codificação (02/12/2026): AVIF 74 com croma 4:4:4 e WebP 88 nas imagens de tela cheia

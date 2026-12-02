@@ -14,6 +14,15 @@ export const copy = {
         'Guilherme Porto cria sites, sistemas web e automações com agentes de IA sob medida, do zero, para empresas que querem vender mais e tirar trabalho manual da operação.',
     },
     a11y: { skip: 'Pular para o conteúdo', openMenu: 'Abrir menu', closeMenu: 'Fechar menu', nav: 'Navegação principal', lang: 'Mudar idioma' },
+    ogImageAlt: 'Guilherme Porto — sites, sistemas e automações sob medida',
+    notFound: {
+      metaTitle: 'Página não encontrada — Guilherme Porto',
+      metaDescription: 'O endereço acessado não existe neste site.',
+      title: ['Página não', '{{encontrada}}'],
+      lead: 'O endereço pode ter mudado ou foi digitado com algum erro. Os caminhos abaixo levam ao que está no ar.',
+      home: 'Voltar ao início',
+      projects: 'Ver projetos',
+    },
     nav: [
       { id: 'inicio', label: 'Início' },
       { id: 'servicos', label: 'Serviços' },
@@ -151,6 +160,15 @@ export const copy = {
         'Guilherme Porto builds custom websites, web systems and AI-powered automations from scratch, for businesses that want to sell more and take manual work off their operation.',
     },
     a11y: { skip: 'Skip to content', openMenu: 'Open menu', closeMenu: 'Close menu', nav: 'Main navigation', lang: 'Change language' },
+    ogImageAlt: 'Guilherme Porto — custom websites, systems and automations',
+    notFound: {
+      metaTitle: 'Page not found — Guilherme Porto',
+      metaDescription: 'The address you opened does not exist on this site.',
+      title: ['Page not', '{{found}}'],
+      lead: 'The address may have changed or been mistyped. The links below lead to what is live.',
+      home: 'Back to home',
+      projects: 'See projects',
+    },
     nav: [
       { id: 'inicio', label: 'Home' },
       { id: 'servicos', label: 'Services' },

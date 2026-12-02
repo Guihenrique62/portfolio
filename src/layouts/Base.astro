@@ -14,13 +14,15 @@ interface Props {
   /** Pré-carrega o retrato do herói (só na home). */
   preloadHero?: boolean
   jsonLd?: Record<string, unknown>[]
+  /** Página fora do índice (404): sem canonical, hreflang nem dados estruturados. */
+  noindex?: boolean
 }
 
-const { lang, route, title, description, preloadHero = false, jsonLd = [] } = Astro.props
+const { lang, route, title, description, preloadHero = false, jsonLd = [], noindex = false } = Astro.props
 const t = copy[lang]
 const canonical = siteUrl + routes[route][lang].replace(/^\/$/, '')
 const alt = (l: Lang) => siteUrl + routes[route][l].replace(/^\/$/, '')
-const ogImage = `${siteUrl}/og-image.png`
+const ogImage = `${siteUrl}/${lang === 'en' ? 'og-image-en' : 'og-image'}.jpg`
 
 const person = {
   '@type': 'Person',
@@ -50,10 +52,18 @@ const graph = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="pt-BR" href={alt('pt')} />
-    <link rel="alternate" hreflang="en" href={alt('en')} />
-    <link rel="alternate" hreflang="x-default" href={alt('pt')} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="pt-BR" href={alt('pt')} />
+          <link rel="alternate" hreflang="en" href={alt('en')} />
+          <link rel="alternate" hreflang="x-default" href={alt('pt')} />
+        </>
+      )
+    }
     <meta name="theme-color" content="#05070d" />
 
     <meta property="og:type" content="website" />
@@ -65,6 +75,7 @@ const graph = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -110,7 +121,7 @@ const graph = {
         </script>
       )
     }
-    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
   </head>
   <body>
     {preloadHero && <Preloader lang={lang} />}
