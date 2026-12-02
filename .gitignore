@@ -12,10 +12,8 @@ docs/lighthouse-*.json
 # Astro
 .astro/
 
-# v1 arquivada (assets brutos do Figma e páginas de dev)
-legacy-v1/public/figma-raw/
-legacy-v1/public/_dev/
-legacy-v1/package-lock.json
+# v1: saiu do repositório (fica no histórico do git); sobras locais não voltam
+legacy-v1/
 
 # Assets de terceiros mantidos só como referência local (não publicar)
 assets-src/scenes/cloud-soft.png

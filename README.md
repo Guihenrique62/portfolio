@@ -27,6 +27,7 @@ npm run preview    # serve o build
 |---|---|
 | `npm run optimize:images` | Gera AVIF/WebP a partir de `assets-src/` (lista em `scripts/images.config.mjs`) e o manifesto `src/data/images.json` com as larguras reais, de onde saem os `srcset` |
 | `npm run brand` | Gera favicon, ícones do app e a logo da página a partir de `assets-src/brand/logo-gp.*` |
+| `npm run og` | Gera as imagens de compartilhamento `og-image.jpg` (PT) e `og-image-en.jpg` (EN) com o retrato, a logo e a fonte do site (usa o Chrome) |
 | `npm run clouds` | Gera as nuvens provisórias do parallax em `assets-src/scenes/nuvens/` |
 | `npm run fonts` | Copia a Urbanist variável do Fontsource para `public/fonts/` |
 
@@ -68,5 +69,5 @@ Boas práticas perde só pelo 404 do script do Vercel Analytics, que só existe 
 
 ## v1
 
-A versão anterior (React + Vite) está em `legacy-v1/` e no backup
-`E:\projetos\Pessoal\portfolio-backup-2026-12-02`.
+A versão anterior (React + Vite) saiu do repositório: está no histórico do git (commit
+`b4e2096`, o último antes do redesenho) e no backup `E:\projetos\Pessoal\portfolio-backup-2026-12-02`.
