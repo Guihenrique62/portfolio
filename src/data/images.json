@@ -1,0 +1,174 @@
+{
+  "hero/retrato": {
+    "widths": [
+      960,
+      1440,
+      1920,
+      2752
+    ],
+    "width": 2752,
+    "height": 1536
+  },
+  "hero/retrato-mobile": {
+    "widths": [
+      480,
+      828,
+      1229
+    ],
+    "width": 1229,
+    "height": 1536
+  },
+  "scenes/ampulheta": {
+    "widths": [
+      960,
+      1440,
+      1920
+    ],
+    "width": 1920,
+    "height": 1072
+  },
+  "scenes/transicao": {
+    "widths": [
+      1280,
+      1920,
+      2752
+    ],
+    "width": 2752,
+    "height": 1536
+  },
+  "scenes/cidade": {
+    "widths": [
+      1920,
+      2752
+    ],
+    "width": 2752,
+    "height": 1536
+  },
+  "scenes/nuvens/nuvem-gerada-1": {
+    "widths": [
+      360,
+      720,
+      1053
+    ],
+    "width": 1053,
+    "height": 301
+  },
+  "scenes/nuvens/nuvem-gerada-2": {
+    "widths": [
+      360,
+      720,
+      1120
+    ],
+    "width": 1120,
+    "height": 505
+  },
+  "scenes/nuvens/nuvem-gerada-3": {
+    "widths": [
+      360,
+      720,
+      1008
+    ],
+    "width": 1008,
+    "height": 234
+  },
+  "scenes/nuvens/nuvem-gerada-4": {
+    "widths": [
+      360,
+      720,
+      928
+    ],
+    "width": 928,
+    "height": 475
+  },
+  "projects/arquivo-de-livros": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 631
+  },
+  "projects/webmotors": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 638
+  },
+  "projects/marcena": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 619
+  },
+  "projects/clima-lar": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 627
+  },
+  "projects/spider-man": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 772
+  },
+  "projects/lumina-detail": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 750
+  },
+  "projects/cozinha-bussmeyer": {
+    "widths": [
+      480,
+      640,
+      1266
+    ],
+    "width": 1266,
+    "height": 590
+  },
+  "projects/thumb/clima-lar": {
+    "widths": [
+      80
+    ],
+    "width": 80,
+    "height": 80
+  },
+  "projects/thumb/cozinha-bussmeyer": {
+    "widths": [
+      80
+    ],
+    "width": 80,
+    "height": 80
+  },
+  "projects/thumb/marcena": {
+    "widths": [
+      80
+    ],
+    "width": 80,
+    "height": 80
+  },
+  "projects/thumb/lumina-detail": {
+    "widths": [
+      80
+    ],
+    "width": 80,
+    "height": 80
+  }
+}
