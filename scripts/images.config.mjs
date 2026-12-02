@@ -3,8 +3,7 @@
  *
  * - `source`: arquivo original (assets-src/ ou public/).
  * - `out`: caminho base de saída sem extensão; cada largura vira
- *   `<out>-<w>.avif` e `<out>-<w>.webp` (a maior largura também é gerada
- *   sem sufixo, para o `src` de fallback).
+ *   `<out>-<w>.avif` e `<out>-<w>.webp` (o `src` de fallback usa a maior largura).
  * - `widths`: larguras desejadas em px. Sem `upscale`, as maiores que a fonte viram a
  *   largura da própria fonte (o manifesto registra a largura real).
  * - `upscale`: amplia até a largura pedida (Lanczos + nitidez leve). Use só enquanto a
@@ -59,16 +58,16 @@ export const images = [
   ...scenes,
   ...clouds,
   // Capas dos projetos — 633×371 no layout (2× = 1266).
-  { source: 'assets-src/projects/arquivo-de-livros.png', out: 'public/projects/arquivo-de-livros', widths: [480, 640, 1266] },
-  { source: 'assets-src/projects/webmotors.png', out: 'public/projects/webmotors', widths: [480, 640, 1266] },
-  { source: 'assets-src/projects/marcena.png', out: 'public/projects/marcena', widths: [480, 640, 1266] },
-  { source: 'assets-src/projects/clima-lar.png', out: 'public/projects/clima-lar', widths: [480, 640, 1266] },
-  { source: 'assets-src/projects/spider-man.png', out: 'public/projects/spider-man', widths: [480, 640, 1266] },
-  { source: 'assets-src/projects/lumina-detail.png', out: 'public/projects/lumina-detail', widths: [480, 640, 1266] },
+  { source: 'assets-src/projects/arquivo-de-livros.png', out: 'public/projects/arquivo-de-livros', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/webmotors.png', out: 'public/projects/webmotors', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/marcena.png', out: 'public/projects/marcena', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/clima-lar.png', out: 'public/projects/clima-lar', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/spider-man.png', out: 'public/projects/spider-man', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/lumina-detail.png', out: 'public/projects/lumina-detail', widths: [480, 640, 960, 1266] },
   {
     source: 'assets-src/projects/cozinha-bussmeyer.png',
     out: 'public/projects/cozinha-bussmeyer',
-    widths: [480, 640, 1266],
+    widths: [480, 640, 960, 1266],
   },
   // Miniaturas redondas da seção "Pense nisso" (40px, 2×).
   { source: 'assets-src/projects/clima-lar.png', out: 'public/projects/thumb/clima-lar', widths: [80], square: true },

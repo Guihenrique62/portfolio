@@ -48,14 +48,14 @@ for (const { source: file, out, widths, square = false, upscale = false, lumaKey
 
   // Apaga saídas antigas desta imagem que saíram do conjunto (ex.: um -1600 que era 1376).
   const keep = new Set(finals.flatMap((w) => [`${base}-${w}.avif`, `${base}-${w}.webp`]))
-  const stale = new RegExp(`^${escape(base)}-\\d+\\.(avif|webp)$`)
+  // Também apaga a cópia sem sufixo que versões antigas geravam (o `src` agora usa a maior largura).
+  const stale = new RegExp(`^${escape(base)}(-\\d+)?\\.(avif|webp)$`)
   for (const f of await readdir(dir)) if (stale.test(f) && !keep.has(f)) await unlink(join(dir, f))
 
   for (const width of finals) {
     for (const format of ['avif', 'webp']) {
-      const targets = [`${out}-${width}.${format}`]
-      if (width === largest) targets.push(`${out}.${format}`)
-      for (const file of targets) {
+      {
+        const file = `${out}-${width}.${format}`
         let img = sharp(source).resize(width, square ? width : null, { withoutEnlargement: !upscale, kernel: 'lanczos3' })
         if (width > srcW) img = img.sharpen({ sigma: 0.6 })
         img =

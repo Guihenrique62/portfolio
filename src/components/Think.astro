@@ -24,14 +24,17 @@ const thumbs = ['clima-lar', 'cozinha-bussmeyer', 'marcena', 'lumina-detail']
         <div class="flex -space-x-3">
           {
             thumbs.map((p) => (
-              <img
-                src={`/projects/thumb/${p}-80.webp`}
-                alt=""
-                width="40"
-                height="40"
-                loading="lazy"
-                class="size-10 rounded-full border-2 border-paper object-cover object-left-top"
-              />
+              <picture class="shrink-0">
+                <source type="image/avif" srcset={`/projects/thumb/${p}-80.avif`} />
+                <img
+                  src={`/projects/thumb/${p}-80.webp`}
+                  alt=""
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  class="size-10 rounded-full border-2 border-paper object-cover object-left-top"
+                />
+              </picture>
             ))
           }
         </div>

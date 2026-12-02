@@ -48,7 +48,7 @@ const crumbs = {
     </section>
     <section class="py-16 md:py-24" aria-label={name}>
       <div class="wrap grid gap-4 md:grid-cols-2 md:gap-5">
-        {items.map((p, i) => <ProjectCard lang={lang} project={p} i={i} />)}
+        {items.map((p, i) => <ProjectCard lang={lang} project={p} i={i} heading="h2" priority={i === 0 ? 'high' : i === 1 ? 'eager' : undefined} />)}
       </div>
     </section>
   </main>

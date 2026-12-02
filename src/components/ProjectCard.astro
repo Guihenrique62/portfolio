@@ -8,11 +8,19 @@ interface Props {
   lang: Lang
   project: ProjectView
   i?: number
+  /** Nível do título: h3 dentro de uma seção com h2 (home); h2 direto sob o h1 (/projetos). */
+  heading?: 'h2' | 'h3'
+  /** Card acima da dobra: imagem carrega já (e a primeira com prioridade, por ser o LCP). */
+  priority?: 'high' | 'eager'
 }
-const { lang, project: p, i = 0 } = Astro.props
+const { lang, project: p, i = 0, heading: Heading = 'h3', priority } = Astro.props
 const t = copy[lang].projects
 const [kind] = p.description.split(' · ')
 const label = t.categories[p.category]
+// Larguras geradas por `npm run optimize:images` (capa 633 px no layout; a <picture> tem zoom 1,14).
+const widths = [480, 640, 960, 1266]
+const srcset = (f: 'avif' | 'webp') => widths.map((w) => `${p.image}-${w}.${f} ${w}w`).join(', ')
+const sizes = '(min-width: 1312px) 42rem, (min-width: 768px) 52vw, 100vw'
 ---
 
 <article class="project-card reveal group relative rounded-card border border-line-light bg-white p-3" style={`--i:${i % 2}`}>
@@ -20,15 +28,16 @@ const label = t.categories[p.category]
     {
       p.image && (
         <picture class="block scale-[1.14]">
-          <source type="image/avif" srcset={`${p.image}-480.avif 480w, ${p.image}-640.avif 640w, ${p.image}-1266.avif 1266w`} sizes="(min-width: 768px) 40rem, 100vw" />
+          <source type="image/avif" srcset={srcset('avif')} {sizes} />
           <img
             src={`${p.image}-640.webp`}
-            srcset={`${p.image}-480.webp 480w, ${p.image}-640.webp 640w, ${p.image}-1266.webp 1266w`}
-            sizes="(min-width: 768px) 40rem, 100vw"
+            srcset={srcset('webp')}
+            {sizes}
             width={p.imageWidth}
             height={p.imageHeight}
             alt={p.imageAlt}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority === 'high' ? 'high' : undefined}
             decoding="async"
             class="project-img aspect-[16/10] w-full object-cover object-top"
           />
@@ -38,7 +47,7 @@ const label = t.categories[p.category]
   </div>
   <div class="flex items-center justify-between gap-4 px-2 pb-1 pt-4">
     <div class="min-w-0">
-      <h3 class="truncate text-lg font-medium uppercase tracking-tight">{p.name}</h3>
+      <Heading class="truncate text-lg font-medium uppercase tracking-tight">{p.name}</Heading>
       <p class="mt-0.5 truncate text-xs text-fg-dark-muted">
         {label}
         {p.concept && <span> · {t.concept}</span>}

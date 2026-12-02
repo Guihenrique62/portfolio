@@ -23,7 +23,7 @@ export function img(key: string): Img | null {
   return {
     ...e,
     srcset: (f) => e.widths.map((w) => `/${key}-${w}.${f} ${w}w`).join(', '),
-    src: (f) => `/${key}.${f}`,
+    src: (f) => `/${key}-${e.width}.${f}`,
     at: (width, f) => `/${key}-${e.widths.find((w) => w >= width) ?? e.width}.${f}`,
   }
 }
