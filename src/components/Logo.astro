@@ -1,0 +1,29 @@
+---
+/**
+ * Marca "GP" (ícone azul). Arquivos gerados por `npm run brand` a partir de
+ * assets-src/brand/logo-gp.*. Decorativa por padrão (alt vazio): use ao lado do nome
+ * ou dentro de um link com rótulo próprio.
+ */
+interface Props {
+  class?: string
+  alt?: string
+  /** Carregar já (acima da dobra) ou só quando aparecer. */
+  eager?: boolean
+}
+const { class: className = 'size-10', alt = '', eager = false } = Astro.props
+---
+
+<picture class:list={['logo-gp block shrink-0', className]}>
+  <source type="image/avif" srcset="/brand/logo-gp-96.avif 96w, /brand/logo-gp-160.avif 160w" sizes="48px" />
+  <img
+    src="/brand/logo-gp-96.webp"
+    srcset="/brand/logo-gp-96.webp 96w, /brand/logo-gp-160.webp 160w"
+    sizes="48px"
+    width="96"
+    height="96"
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    class="size-full"
+  />
+</picture>
