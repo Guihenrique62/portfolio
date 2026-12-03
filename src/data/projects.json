@@ -90,6 +90,19 @@
       "imageWidth": 1896,
       "imageHeight": 945,
       "url": "https://arquivo-de-livros.vercel.app/"
+    },
+    {
+      "number": "08",
+      "name": "Tidewell",
+      "category": "site",
+      "featured": false,
+      "description": "Site institucional · Estúdio de produtos digitais",
+      "modalDescription": "Site institucional para a Tidewell, estúdio que transforma conceitos em produtos digitais. Com identidade inspirada no litoral, apresenta serviços, processo de trabalho, coleções e manifesto, e abre com um leque de cards ilustrados que dá o tom visual da marca, em um layout claro, responsivo e com chamadas diretas para os serviços.",
+      "image": "/projects/tidewell",
+      "imageAlt": "Página inicial do site Tidewell — estúdio de produtos digitais com cards ilustrados do litoral",
+      "imageWidth": 1898,
+      "imageHeight": 944,
+      "url": "https://tidewell-orpin.vercel.app/"
     }
   ],
   "en": [
@@ -183,6 +196,19 @@
       "imageWidth": 1896,
       "imageHeight": 945,
       "url": "https://arquivo-de-livros.vercel.app/"
+    },
+    {
+      "number": "08",
+      "name": "Tidewell",
+      "category": "site",
+      "featured": false,
+      "description": "Institutional website · Digital product studio",
+      "modalDescription": "Institutional website for Tidewell, a studio that turns concepts into digital products. With a coastal-inspired identity, it presents services, work process, collections and manifesto, opening with a fan of illustrated cards that sets the brand’s visual tone, in a clean, responsive layout with direct calls to the services.",
+      "image": "/projects/tidewell",
+      "imageAlt": "Tidewell website homepage — digital product studio with illustrated coastal cards",
+      "imageWidth": 1898,
+      "imageHeight": 944,
+      "url": "https://tidewell-orpin.vercel.app/"
     }
   ]
 }

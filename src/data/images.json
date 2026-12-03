@@ -140,6 +140,16 @@
     "width": 1266,
     "height": 750
   },
+  "projects/tidewell": {
+    "widths": [
+      480,
+      640,
+      960,
+      1266
+    ],
+    "width": 1266,
+    "height": 630
+  },
   "projects/cozinha-bussmeyer": {
     "widths": [
       480,

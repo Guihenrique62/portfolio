@@ -64,6 +64,7 @@ export const images = [
   { source: 'assets-src/projects/clima-lar.png', out: 'public/projects/clima-lar', widths: [480, 640, 960, 1266] },
   { source: 'assets-src/projects/spider-man.png', out: 'public/projects/spider-man', widths: [480, 640, 960, 1266] },
   { source: 'assets-src/projects/lumina-detail.png', out: 'public/projects/lumina-detail', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/tidewell.png', out: 'public/projects/tidewell', widths: [480, 640, 960, 1266] },
   {
     source: 'assets-src/projects/cozinha-bussmeyer.png',
     out: 'public/projects/cozinha-bussmeyer',
