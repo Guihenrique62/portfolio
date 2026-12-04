@@ -9,9 +9,9 @@ export const copy = {
   pt: {
     htmlLang: 'pt-BR',
     meta: {
-      title: 'Guilherme Porto — Sites, Sistemas e Automações sob medida',
+      title: 'Criação de Sites, Sistemas e Automações | Guilherme Porto',
       description:
-        'Guilherme Porto cria sites, sistemas web e automações com agentes de IA sob medida, do zero, para empresas que querem vender mais e tirar trabalho manual da operação.',
+        'Desenvolvedor de sites, sistemas web e automações com IA, com atendimento em todo o Brasil. Sites profissionais para autônomos e empresas, feitos do zero e prontos para o Google.',
     },
     a11y: { skip: 'Pular para o conteúdo', openMenu: 'Abrir menu', closeMenu: 'Fechar menu', nav: 'Navegação principal', lang: 'Mudar idioma' },
     ogImageAlt: 'Guilherme Porto — sites, sistemas e automações sob medida',
@@ -155,9 +155,9 @@ export const copy = {
   en: {
     htmlLang: 'en',
     meta: {
-      title: 'Guilherme Porto — Custom websites, systems and automations',
+      title: 'Website, Web App and AI Automation Developer | Guilherme Porto',
       description:
-        'Guilherme Porto builds custom websites, web systems and AI-powered automations from scratch, for businesses that want to sell more and take manual work off their operation.',
+        'Guilherme Porto builds custom websites, web apps and AI automations from scratch, for businesses that want to sell more and take manual work off their operation.',
     },
     a11y: { skip: 'Skip to content', openMenu: 'Open menu', closeMenu: 'Close menu', nav: 'Main navigation', lang: 'Change language' },
     ogImageAlt: 'Guilherme Porto — custom websites, systems and automations',

@@ -8,7 +8,7 @@
  * é o script inline do <head> em Base.astro (classe `is-preloading` no <html>).
  * Decorativo: aria-hidden; o conteúdo da página já está no DOM por baixo.
  */
-import { owner, type Lang } from '../data/site'
+import type { Lang } from '../data/site'
 import Logo from './Logo.astro'
 
 interface Props {
@@ -35,7 +35,7 @@ const tagline = lang === 'pt' ? 'Sites · Sistemas · Automações' : 'Websites 
 
   <div class="pre-row wrap items-end pb-8 md:pb-10">
     <span class="pre-mask"><span class="pre-name" data-pre-up>Guilherme Porto</span></span>
-    <span class="pre-mask hidden md:block"><span class="text-xs uppercase tracking-[0.14em] text-fg-muted" data-pre-up>{owner.city} · BR</span></span>
+    <span class="pre-mask hidden md:block"><span class="text-xs uppercase tracking-[0.14em] text-fg-muted" data-pre-up>{lang === 'pt' ? 'Brasil' : 'Brazil'}</span></span>
   </div>
 </div>
 
