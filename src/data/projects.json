@@ -103,6 +103,19 @@
       "imageWidth": 1898,
       "imageHeight": 944,
       "url": "https://tidewell-orpin.vercel.app/"
+    },
+    {
+      "number": "09",
+      "name": "Pelé — O Rei",
+      "category": "landing",
+      "featured": true,
+      "image": "/projects/pele-o-rei",
+      "imageWidth": 1896,
+      "imageHeight": 941,
+      "url": "https://pele-o-rei.vercel.app/",
+      "description": "Landing page · Homenagem a Pelé",
+      "modalDescription": "Landing page premium em memória de Pelé, o Rei do futebol. Em preto e dourado, conta a trajetória de Edson Arantes do Nascimento de Bauru ao tricampeonato mundial, com o nome em letras gigantes de textura dourada, retrato em preto e branco e direção de arte editorial.",
+      "imageAlt": "Página inicial da landing page em memória de Pelé, com o nome PELÉ em letras douradas atrás do retrato do Rei em preto e branco"
     }
   ],
   "en": [
@@ -209,6 +222,19 @@
       "imageWidth": 1898,
       "imageHeight": 944,
       "url": "https://tidewell-orpin.vercel.app/"
+    },
+    {
+      "number": "09",
+      "name": "Pelé — O Rei",
+      "category": "landing",
+      "featured": true,
+      "image": "/projects/pele-o-rei",
+      "imageWidth": 1896,
+      "imageHeight": 941,
+      "url": "https://pele-o-rei.vercel.app/",
+      "description": "Landing page · Tribute to Pelé",
+      "modalDescription": "Premium landing page in memory of Pelé, the King of football. In black and gold, it tells the story of Edson Arantes do Nascimento from Bauru to three World Cup titles, with his name in giant gold-textured letters, a black-and-white portrait and editorial art direction.",
+      "imageAlt": "Home page of the landing page in memory of Pelé, with the name PELÉ in gold letters behind a black-and-white portrait of the King"
     }
   ]
 }

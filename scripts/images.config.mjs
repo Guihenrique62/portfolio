@@ -65,6 +65,7 @@ export const images = [
   { source: 'assets-src/projects/spider-man.png', out: 'public/projects/spider-man', widths: [480, 640, 960, 1266] },
   { source: 'assets-src/projects/lumina-detail.png', out: 'public/projects/lumina-detail', widths: [480, 640, 960, 1266] },
   { source: 'assets-src/projects/tidewell.png', out: 'public/projects/tidewell', widths: [480, 640, 960, 1266] },
+  { source: 'assets-src/projects/pele-o-rei.webp', out: 'public/projects/pele-o-rei', widths: [480, 640, 960, 1266] },
   {
     source: 'assets-src/projects/cozinha-bussmeyer.png',
     out: 'public/projects/cozinha-bussmeyer',

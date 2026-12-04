@@ -18,10 +18,10 @@ export interface Project {
 }
 
 /** Projetos marcados como conceito (sem cliente real por trás). */
-const concepts = new Set(['Webmotors Premium'])
+const concepts = new Set(['Webmotors Premium', 'Pelé — O Rei'])
 
-/** Ordem da grade 2×2 da home: dois sites, um sistema, um conceito. */
-const homeOrder = ['Clima Lar', 'Marcena', 'Cozinha Bussmeyer', 'Webmotors Premium']
+/** Ordem da grade 2×2 da home: dois sites de clientes e dois projetos autorais. */
+const homeOrder = ['Clima Lar', 'Pelé — O Rei', 'Cozinha Bussmeyer', 'Webmotors Premium']
 
 export function getProjects(lang: Lang) {
   return (data[lang] as Project[]).map((p) => ({ ...p, concept: concepts.has(p.name) }))
