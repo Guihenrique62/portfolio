@@ -12,31 +12,15 @@ import Faq from '../components/Faq.astro'
 import Footer from '../components/Footer.astro'
 import FloatingCta from '../components/FloatingCta.astro'
 import { copy } from '../data/copy'
-import { siteUrl, type Lang } from '../data/site'
+import { type Lang } from '../data/site'
+import { professionalService } from '../lib/schema'
 
 interface Props {
   lang: Lang
 }
 const { lang } = Astro.props
 const t = copy[lang]
-const service = {
-  '@type': 'ProfessionalService',
-  '@id': `${siteUrl}/#service`,
-  name: 'Guilherme Porto',
-  url: siteUrl,
-  founder: { '@id': `${siteUrl}/#person` },
-  logo: `${siteUrl}/brand/logo-gp-512.png`,
-  image: `${siteUrl}/brand/logo-gp-512.png`,
-  areaServed: 'BR',
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: t.services.label,
-    itemListElement: t.services.items.map((s) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.title, description: s.text },
-    })),
-  },
-}
+const service = professionalService(lang)
 const faq = {
   '@type': 'FAQPage',
   mainEntity: t.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),

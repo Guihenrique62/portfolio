@@ -3,6 +3,7 @@ import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 import { copy } from '../data/copy'
 import { links, owner, routes, whatsappHref, type Lang } from '../data/site'
+import { services } from '../data/services'
 import { hl } from '../lib/text'
 
 interface Props {
@@ -81,6 +82,15 @@ const social = [
           <li>
             <a class="inline-flex min-h-9 items-center text-fg/85 hover:text-fg" href={routes.projects[lang]}>{t.projects.all}</a>
           </li>
+          {
+            services[lang].map((s) => (
+              <li>
+                <a class="inline-flex min-h-9 items-center text-fg/85 hover:text-fg" href={routes[s.route][lang]}>
+                  {s.name}
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </nav>
       <nav aria-label={t.footer.legalTitle}>
@@ -100,7 +110,7 @@ const social = [
     </div>
 
     <div class="mt-12 flex flex-col gap-2 border-t border-line-dark pt-6 text-xs text-fg-muted md:flex-row md:justify-between">
-      <p>{owner.name} · {t.footer.identity} · {owner.city}-{owner.region}, Brasil</p>
+      <p>{owner.name} · {t.footer.identity} · {lang === 'pt' ? 'Brasil' : 'Brazil'}</p>
       <p>© {year} Guilherme Porto. {t.footer.rights}</p>
     </div>
   </div>

@@ -1,7 +1,8 @@
 ---
 import Icon from './Icon.astro'
 import { copy } from '../data/copy'
-import { whatsappHref, type Lang } from '../data/site'
+import { routes, whatsappHref, type Lang } from '../data/site'
+import { serviceUi } from '../data/services'
 import { hl } from '../lib/text'
 
 interface Props {
@@ -9,6 +10,10 @@ interface Props {
 }
 const { lang } = Astro.props
 const t = copy[lang]
+const ui = serviceUi[lang]
+// Página de cada serviço, no idioma da home.
+const pages: Record<string, string> = { sites: routes.sites[lang], sistemas: routes.systems[lang], automacoes: routes.automation[lang] }
+const page = (key: string) => pages[key]
 const msg = (service: string) =>
   lang === 'pt' ? `Olá, Guilherme! Quero um orçamento de: ${service}.` : `Hi Guilherme! I would like a quote for: ${service}.`
 ---
@@ -33,22 +38,33 @@ const msg = (service: string) =>
               <span class="grid size-14 place-items-center rounded-2xl bg-ink text-glow">
                 <Icon name={s.icon} class="size-7" />
               </span>
-              <h3 class="mt-8 text-2xl font-medium tracking-tight">{s.title}</h3>
+              <h3 class="mt-8 text-2xl font-medium tracking-tight">
+                {page(s.key) ? (
+                  <a href={page(s.key)} class="hover:text-accent">
+                    {s.title}
+                  </a>
+                ) : (
+                  s.title
+                )}
+              </h3>
               <p class="mt-3 leading-relaxed text-fg-dark-muted">{s.text}</p>
               <ul class="mt-6 flex flex-wrap gap-2">
                 {s.tags.map((tag) => (
                   <li class="rounded-full bg-paper px-3 py-1 text-xs font-semibold text-fg-dark-muted">{tag}</li>
                 ))}
               </ul>
-              <a
-                href={whatsappHref(msg(s.title))}
-                target="_blank"
-                rel="noopener"
-                class="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-accent"
-              >
-                {t.services.ask}<span class="sr-only">: {s.title}</span>
-                <Icon name="solar:arrow-right-up-linear" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+              <div class="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-8 text-sm font-semibold">
+                {page(s.key) && (
+                  <a href={page(s.key)} class="inline-flex min-h-10 items-center gap-2 text-fg-dark">
+                    {ui.more}<span class="sr-only"> {ui.moreAbout} {s.title}</span>
+                    <Icon name="solar:arrow-right-linear" class="size-4" />
+                  </a>
+                )}
+                <a href={whatsappHref(msg(s.title))} target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 text-accent">
+                  {t.services.ask}<span class="sr-only">: {s.title}</span>
+                  <Icon name="solar:arrow-right-up-linear" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </div>
             </article>
           </li>
         ))

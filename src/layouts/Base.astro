@@ -31,7 +31,8 @@ const person = {
   jobTitle: lang === 'pt' ? 'Desenvolvedor de sites, sistemas e automações' : 'Website, systems and automation developer',
   url: siteUrl,
   email: `mailto:${links.email}`,
-  address: { '@type': 'PostalAddress', addressLocality: owner.city, addressRegion: owner.region, addressCountry: owner.country },
+  nationality: { '@type': 'Country', name: 'Brasil' },
+  address: { '@type': 'PostalAddress', addressCountry: owner.country },
   sameAs: [links.instagram, links.linkedin, links.github, links.tiktok],
 }
 const graph = {

@@ -6,9 +6,11 @@ import { hl } from '../lib/text'
 
 interface Props {
   lang: Lang
+  /** Perguntas próprias da página (páginas de serviço); sem elas, usa as da home. */
+  items?: { q: string; a: string }[]
 }
-const { lang } = Astro.props
-const t = copy[lang].faq
+const { lang, items } = Astro.props
+const t = { ...copy[lang].faq, ...(items && { items }) }
 ---
 
 <section id="faq" class="bg-paper pb-24 text-fg-dark md:pb-32" aria-labelledby="faq-title">

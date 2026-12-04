@@ -1,0 +1,261 @@
+---
+/**
+ * Página de serviço (PT e EN), feita para as buscas de quem procura o serviço.
+ * Conteúdo em src/data/services.ts. Ordem: herói → para quem é → (comparação) → tipos →
+ * o que vem → projetos → processo → perguntas → outros serviços → CTA do rodapé.
+ */
+import Base from '../layouts/Base.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import FloatingCta from '../components/FloatingCta.astro'
+import ProjectCard from '../components/ProjectCard.astro'
+import Process from '../components/Process.astro'
+import Faq from '../components/Faq.astro'
+import Icon from '../components/Icon.astro'
+import { copy } from '../data/copy'
+import { getProjects } from '../data/projects'
+import { serviceByKey, services, serviceUi, type ServiceKey } from '../data/services'
+import { routes, siteUrl, whatsappHref, type Lang } from '../data/site'
+import { areaServed, professionalService } from '../lib/schema'
+import { hl } from '../lib/text'
+
+interface Props {
+  lang: Lang
+  service: ServiceKey
+}
+const { lang, service: key } = Astro.props
+const s = serviceByKey(lang, key)
+const t = copy[lang]
+const ui = serviceUi[lang]
+const home = siteUrl + routes.home[lang].replace(/^\/$/, '')
+const url = siteUrl + routes[s.route][lang]
+// Só trabalhos reais: projetos conceito ficam de fora da prova do serviço.
+const projects = getProjects(lang).filter((p) => s.projects.categories.includes(p.category) && !p.concept)
+const others = services[lang].filter((o) => o.key !== s.key)
+const proof = ui.proof(t.stats[0].value, t.stats[1].value)
+
+const jsonLd = [
+  professionalService(lang),
+  {
+    '@type': 'Service',
+    '@id': `${url}#servico`,
+    name: s.name,
+    serviceType: s.serviceType,
+    description: s.metaDescription,
+    url,
+    provider: { '@id': `${siteUrl}/#service` },
+    areaServed,
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: ui.home, item: home },
+      { '@type': 'ListItem', position: 2, name: s.name, item: url },
+    ],
+  },
+]
+const lines = (title: string[], cls = 'text-accent') => title.map((l) => `<span class="block">${hl(l, cls)} </span>`).join('')
+---
+
+<Base lang={lang} route={s.route} title={s.metaTitle} description={s.metaDescription} jsonLd={jsonLd}>
+  <Header lang={lang} route={s.route} />
+  <main id="conteudo" class="bg-paper text-fg-dark">
+    <!-- Herói -->
+    <section class="svc-hero relative isolate overflow-hidden rounded-b-panel bg-ink pb-20 pt-36 text-fg md:pb-28 md:pt-44">
+      <div class="svc-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="wrap">
+        <nav aria-label={ui.breadcrumb} class="text-sm text-fg/70">
+          <ol class="flex flex-wrap items-center gap-2">
+            <li><a href={routes.home[lang]} class="inline-flex min-h-10 items-center hover:text-fg">{ui.home}</a></li>
+            <li aria-hidden="true"><Icon name="solar:alt-arrow-right-linear" class="size-3.5" /></li>
+            <li aria-current="page" class="text-fg">{s.name}</li>
+          </ol>
+        </nav>
+        <p class="mt-8 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-glow">
+          <Icon name={s.icon} class="size-5" />{s.eyebrow}
+        </p>
+        <h1 class="mt-5 max-w-[16ch] text-display font-medium uppercase" data-split set:html={lines(s.title, 'text-glow')} />
+        <p class="reveal mt-7 max-w-[38rem] text-lg leading-relaxed text-fg/80" style="--i:1">{s.lead}</p>
+        <div class="reveal mt-9 flex flex-wrap items-center gap-3" style="--i:2">
+          <a class="btn btn-primary" href={whatsappHref(s.whatsapp)} target="_blank" rel="noopener">
+            {t.cta}
+            <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
+          </a>
+          <a class="btn btn-ghost" href={projects.length ? '#projetos' : '#como-funciona'}>
+            {projects.length ? ui.seeProjects : ui.howItWorks}
+          </a>
+        </div>
+        <ul class="reveal mt-12 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted" style="--i:3">
+          {proof.map((p) => <li class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-glow" aria-hidden="true"></span>{p}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Para quem é -->
+    <section class="py-24 md:py-32" aria-labelledby="svc-audience">
+      <div class="wrap">
+        <h2 id="svc-audience" class="max-w-[20ch] text-h2 font-medium" data-split set:html={lines(s.audience.title)} />
+        <ul class="mt-14 grid gap-4 md:grid-cols-3" data-stagger>
+          {
+            s.audience.items.map((a) => (
+              <li class="reveal">
+                <article class="flex h-full flex-col rounded-card border border-line-light bg-white p-7 md:p-8">
+                  <span class="grid size-14 place-items-center rounded-2xl bg-ink text-glow">
+                    <Icon name={a.icon} class="size-7" />
+                  </span>
+                  <h3 class="mt-8 text-xl font-medium tracking-tight">{a.title}</h3>
+                  <p class="mt-3 leading-relaxed text-fg-dark-muted">{a.text}</p>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    {
+      s.compare && (
+        <section class="pb-24 md:pb-32" aria-labelledby="svc-compare">
+          <div class="wrap grid gap-10 border-t border-line-light pt-16 md:grid-cols-[1fr_1.4fr] md:gap-16 md:pt-24">
+            <h2 id="svc-compare" class="text-h2 font-medium" data-split set:html={lines(s.compare.title)} />
+            <div class="space-y-5 text-lg leading-relaxed text-fg-dark-muted">
+              {s.compare.paragraphs.map((p, i) => (
+                <p class="reveal" style={`--i:${i}`}>{p}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Tipos -->
+    <section class="pb-24 md:pb-32" aria-labelledby="svc-kinds">
+      <div class="wrap">
+        <h2 id="svc-kinds" class="text-h2 font-medium" data-split set:html={lines(s.kinds.title)} />
+        <ol class="mt-12 border-t border-line-light" data-stagger>
+          {
+            s.kinds.items.map((k, i) => (
+              <li class="reveal grid gap-3 border-b border-line-light py-8 md:grid-cols-[6rem_1fr_1.4fr] md:items-baseline md:gap-10 md:py-10">
+                <span class="text-sm font-semibold tabular-nums text-accent">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="text-2xl font-medium tracking-tight md:text-3xl">{k.title}</h3>
+                <p class="max-w-[34rem] leading-relaxed text-fg-dark-muted">{k.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- O que vem -->
+    <section class="pb-24 md:pb-32" aria-labelledby="svc-deliver">
+      <div class="wrap">
+        <div class="svc-panel relative isolate overflow-hidden rounded-panel bg-ink px-6 py-14 text-fg md:px-14 md:py-20">
+          <div class="grid gap-10 md:grid-cols-[1fr_1.5fr] md:gap-16">
+            <h2 id="svc-deliver" class="text-h2 font-medium" data-split set:html={lines(s.deliver.title, 'text-glow')} />
+            <ul class="grid gap-x-10 gap-y-5 sm:grid-cols-2" data-stagger>
+              {
+                s.deliver.items.map((d) => (
+                  <li class="reveal flex gap-3 leading-snug text-fg/85">
+                    <Icon name="solar:check-circle-bold-duotone" class="mt-0.5 size-5 shrink-0 text-glow" />
+                    {d}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      projects.length > 0 && (
+        <section id="projetos" class="pb-24 md:pb-32" aria-labelledby="svc-projects">
+          <div class="wrap">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+              <h2 id="svc-projects" class="text-h2 font-medium" data-split set:html={lines(s.projects.title)} />
+              <a href={routes.projects[lang]} class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent">
+                {t.projects.all}
+                <Icon name="solar:arrow-right-linear" class="size-4" />
+              </a>
+            </div>
+            <div class="mt-12 grid gap-4 md:grid-cols-2 md:gap-5" data-stagger>
+              {projects.slice(0, 4).map((p, i) => <ProjectCard lang={lang} project={p} i={i} />)}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <div id="como-funciona">
+      <Process lang={lang} />
+    </div>
+
+    <Faq lang={lang} items={s.faq} />
+
+    <!-- Outros serviços -->
+    <section class="pb-24 md:pb-32" aria-labelledby="svc-others">
+      <div class="wrap">
+        <h2 id="svc-others" class="text-h2 font-medium" data-split set:html={lines([...ui.others])} />
+        <ul class="mt-12 grid gap-4 md:grid-cols-2">
+          {
+            others.map((o) => (
+              <li>
+                <a
+                  href={routes[o.route][lang]}
+                  class="svc-link group flex h-full items-center gap-5 rounded-card border border-line-light bg-white p-6 md:p-7"
+                >
+                  <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink text-glow">
+                    <Icon name={o.icon} class="size-6" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-xl font-medium tracking-tight">{o.name}</span>
+                    <span class="mt-1 block text-sm text-fg-dark-muted">{o.eyebrow}</span>
+                  </span>
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-fg-dark text-white transition-transform duration-300 group-hover:rotate-45">
+                    <Icon name="solar:arrow-right-up-linear" class="size-4" />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <FloatingCta lang={lang} />
+</Base>
+
+<style>
+  .svc-glow {
+    background:
+      radial-gradient(50% 60% at 85% 20%, rgb(37 99 235 / 0.3), transparent 70%),
+      radial-gradient(40% 50% at 10% 110%, rgb(59 155 255 / 0.14), transparent 70%);
+  }
+  .svc-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(60% 80% at 100% 0%, rgb(37 99 235 / 0.28), transparent 70%);
+  }
+  .svc-link {
+    transition:
+      transform var(--dur) var(--ease-out-quint),
+      box-shadow var(--dur) var(--ease-out-quint);
+  }
+  @media (hover: hover) {
+    .svc-link:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 48px -24px rgb(11 16 32 / 0.25);
+    }
+  }
+  .svc-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+</style>

@@ -13,20 +13,24 @@ export const links = {
   github: 'https://github.com/Guihenrique62',
 }
 
-/** Responsável pelo site (LGPD, art. 9º, III). Pessoa física / autônomo. */
+/**
+ * Responsável pelo site (LGPD, art. 9º, III). Pessoa física / autônomo.
+ * Atendimento online para o Brasil todo: o site não mostra cidade.
+ */
 export const owner = {
   name: 'Guilherme Henrique Porto',
-  city: 'Goiânia',
-  region: 'GO',
   country: 'BR',
 }
 
-/** Rotas por idioma; a chave é a página, o valor é o caminho. */
+/** Rotas por idioma; a chave é a página, o valor é o caminho. Toda página existe nos dois idiomas. */
 export const routes = {
   home: { pt: '/', en: '/en' },
   projects: { pt: '/projetos', en: '/en/projects' },
   privacy: { pt: '/privacidade', en: '/en/privacy' },
   terms: { pt: '/termos', en: '/en/terms' },
+  sites: { pt: '/criacao-de-sites', en: '/en/website-development' },
+  systems: { pt: '/desenvolvimento-de-sistemas', en: '/en/web-apps' },
+  automation: { pt: '/automacao-com-ia', en: '/en/ai-automation' },
 } as const
 
 export type RouteKey = keyof typeof routes
