@@ -15,7 +15,7 @@ interface Props {
 const { lang, onHome = false, withCta = true } = Astro.props
 const t = copy[lang]
 const home = routes.home[lang]
-const href = (id: string) => (onHome ? `#${id}` : `${home === '/' ? '' : home}#${id}`)
+const href = (id: string) => (onHome ? `#${id}` : `${home}#${id}`)
 const year = new Date().getFullYear()
 const social = [
   { label: 'Instagram', href: links.instagram },

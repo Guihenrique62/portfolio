@@ -12,8 +12,8 @@ interface Props {
 }
 const { lang, route, onHome = false } = Astro.props
 const t = copy[lang]
-const base = onHome ? '' : routes.home[lang]
-const href = (id: string) => `${base === '/' ? '' : base}#${id}`
+// Na home, âncora local; nas outras páginas, volta para a home do idioma ("/#id" ou "/en#id").
+const href = (id: string) => (onHome ? `#${id}` : `${routes.home[lang]}#${id}`)
 ---
 
 <header class="absolute inset-x-0 top-0 z-40">
