@@ -48,7 +48,7 @@ const mob = img('hero/retrato-mobile')!
 
   <div class="wrap relative flex min-h-[100svh] flex-col justify-between pb-10 pt-28 md:min-h-[min(100svh,58vw)] md:pb-14 md:pt-36">
     <div class="max-w-[38rem]" data-hero-content>
-      <h1 class="text-[clamp(1.75rem,2.55vw,2.6rem)] font-medium uppercase leading-[1.02] tracking-[-0.01em]">
+      <h1 class="text-[1.4rem] font-medium md:text-[clamp(1.75rem,2.55vw,2.6rem)] uppercase leading-[1.02] tracking-[-0.01em]">
         {
           t.hero.title.map((line) => (
             <span class="line -mb-[0.14em] block overflow-hidden pb-[0.14em] md:whitespace-nowrap">
@@ -59,8 +59,9 @@ const mob = img('hero/retrato-mobile')!
           ))
         }
       </h1>
-      <p class="mt-5 max-w-[24rem] text-base text-fg/80 md:text-[0.95rem]" data-hero-fade>{t.hero.lead}</p>
-      <div class="mt-7 flex flex-wrap items-center gap-3" data-hero-fade>
+      <!-- Subtítulos só a partir do tablet: no celular o texto cobria o retrato. -->
+      <p class="mt-5 hidden max-w-[24rem] text-[0.95rem] text-fg/80 md:block" data-hero-fade>{t.hero.lead}</p>
+      <div class="mt-6 flex md:mt-7 flex-wrap items-center gap-3" data-hero-fade>
         <a class="btn btn-primary" href={whatsappHref(t.whatsappMessage)} target="_blank" rel="noopener">
           {t.cta}
           <span class="btn-icon"><Icon name="solar:arrow-right-up-linear" class="size-4" /></span>
@@ -70,10 +71,10 @@ const mob = img('hero/retrato-mobile')!
     </div>
 
     <div class="ml-auto max-w-[22rem] text-right" data-hero-side>
-      <p class="text-[clamp(2.25rem,5vw,4.5rem)] font-light uppercase leading-[0.92] tracking-[-0.02em]">
+      <p class="text-[1.85rem] font-light md:text-[clamp(2.25rem,5vw,4.5rem)] uppercase leading-[0.92] tracking-[-0.02em]">
         {t.hero.sideTitle.map((line) => <span class="block">{line + " "}</span>)}
       </p>
-      <p class="ml-auto mt-4 max-w-[19rem] text-sm text-fg/75">{t.hero.sideText}</p>
+      <p class="ml-auto mt-4 hidden max-w-[19rem] text-sm text-fg/75 md:block">{t.hero.sideText}</p>
     </div>
   </div>
 </section>
