@@ -1,29 +1,32 @@
 ---
 /**
- * Marca "GP" (ícone azul). Arquivos gerados por `npm run brand` a partir de
- * assets-src/brand/logo-gp.*. Decorativa por padrão (alt vazio): use ao lado do nome
- * ou dentro de um link com rótulo próprio.
+ * Símbolo "GP": um "p" em espaço negativo dentro de um "G". Fonte única em
+ * assets-src/brand/logo-gp.svg (mesmo desenho; `npm run brand` gera favicons e o kit).
+ * Inline para não custar requisição e ficar nítido em qualquer tela.
+ * Decorativo por padrão: use ao lado do nome ou dentro de um link com rótulo próprio.
  */
 interface Props {
   class?: string
   alt?: string
-  /** Carregar já (acima da dobra) ou só quando aparecer. */
+  /** Azul da marca (padrão) ou branco, para fundos azuis. */
+  tone?: 'blue' | 'white'
+  /** Sem efeito desde que a logo virou SVG inline; mantido para não quebrar chamadas. */
   eager?: boolean
 }
-const { class: className = 'size-10', alt = '', eager = false } = Astro.props
+const { class: className = 'size-10', alt = '', tone = 'blue' } = Astro.props
+const fill = tone === 'white' ? '#FFFFFF' : '#2563EB'
 ---
 
-<picture class:list={['logo-gp block shrink-0', className]}>
-  <source type="image/avif" srcset="/brand/logo-gp-96.avif 96w, /brand/logo-gp-160.avif 160w" sizes="48px" />
-  <img
-    src="/brand/logo-gp-96.webp"
-    srcset="/brand/logo-gp-96.webp 96w, /brand/logo-gp-160.webp 160w"
-    sizes="48px"
-    width="96"
-    height="96"
-    alt={alt}
-    loading={eager ? 'eager' : 'lazy'}
-    decoding="async"
-    class="size-full"
-  />
-</picture>
+<svg
+  class:list={['logo-gp block shrink-0', className]}
+  viewBox="-206.5 -206.5 413 413"
+  xmlns="http://www.w3.org/2000/svg"
+  role={alt ? 'img' : undefined}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+>
+  <path
+    fill={fill}
+    d="M-122 166.608V0A122 122 0 0 1 105.655-61H197.285A206.5 206.5 0 1 0-122 166.608ZM206.5 0H88A88 88 0 0 1 63.427 61H105.655A122 122 0 0 1-61 105.655V197.285A206.5 206.5 0 0 0 206.5 0ZM61 0A61 61 0 1 0-61 0 61 61 0 1 0 61 0Z"
+  ></path>
+</svg>

@@ -1,109 +1,162 @@
 /**
- * Gera os ícones da marca a partir de assets-src/brand/logo-gp.(png|jpg|webp).
+ * Gera tudo da marca a partir do símbolo vetorial assets-src/brand/logo-gp.svg.
  *
- * 1. Recorta os cantos brancos fora do quadrado arredondado (preenchimento a partir das
- *    bordas, então o branco das letras fica intacto) → PNG com alfa.
- * 2. Favicon: favicon.ico (16/32/48, PNG dentro do ICO), favicon-32.png, favicon-16.png.
- * 3. apple-touch-icon.png 180 px (sem transparência: o iOS arredonda sozinho).
- * 4. icon-192.png / icon-512.png para o manifesto.
- * 5. Versões para a página: public/brand/logo-gp-{96,160}.{avif,webp} e logo-gp-512.png (schema/OG).
+ * Site (public/):
+ *   favicon.svg, favicon.ico (16/32/48), favicon-16/32.png  → símbolo azul, fundo transparente
+ *   apple-touch-icon.png (180) e icon-192/512.png             → símbolo azul sobre o fundo do site
+ *   brand/logo-gp-512.png                                     → schema.org (logo)
+ *
+ * Kit (assets-src/brand/logo-kit/<azul|branco|preto>/):
+ *   simbolo.svg e simbolo-<tamanho>.png    símbolo sozinho, fundo transparente
+ *   icone-<tamanho>.png                    símbolo num quadrado com fundo (foto de perfil, app)
+ *   logo-completa-<largura>.png            símbolo + "GUILHERME PORTO" (Urbanist), fundo transparente
+ *
+ * A logo completa é fotografada com o Chrome (mesmo caminho do `npm run og`) para usar a fonte do site.
  *
  * Uso: npm run brand
  */
 import sharp from 'sharp'
-import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-const source = ['png', 'jpg', 'jpeg', 'webp'].map((e) => `assets-src/brand/logo-gp.${e}`).find(existsSync)
-if (!source) throw new Error('Salve a logo em assets-src/brand/logo-gp.png (ou .jpg/.webp)')
+const SOURCE = 'assets-src/brand/logo-gp.svg'
+const KIT = 'assets-src/brand/logo-kit'
+const SITE_BG = '#05070D'
+const master = readFileSync(SOURCE, 'utf8')
 
-// 1 · Cantos transparentes
-const { data, info } = await sharp(source).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-const { width: W, height: H } = info
-const whitish = (p) => data[p * 3] > 200 && data[p * 3 + 1] > 200 && data[p * 3 + 2] > 200
-const bg = new Uint8Array(W * H)
-const stack = []
-const seed = (x, y) => {
-  const p = y * W + x
-  if (!bg[p] && whitish(p)) {
-    bg[p] = 1
-    stack.push(p)
-  }
+const versions = {
+  azul: { fill: '#2563EB', text: '#F5F7FA', tile: SITE_BG },
+  branco: { fill: '#FFFFFF', text: '#FFFFFF', tile: '#2563EB' },
+  preto: { fill: '#000000', text: '#000000', tile: '#FFFFFF' },
 }
-for (let x = 0; x < W; x++) seed(x, 0), seed(x, H - 1)
-for (let y = 0; y < H; y++) seed(0, y), seed(W - 1, y)
-while (stack.length) {
-  const p = stack.pop()
-  const x = p % W
-  const y = (p - x) / W
-  if (x > 0) seed(x - 1, y)
-  if (x < W - 1) seed(x + 1, y)
-  if (y > 0) seed(x, y - 1)
-  if (y < H - 1) seed(x, y + 1)
-}
-// Máscara suavizada (antisserrilhado) e cor "desmisturada" do branco na borda.
-const mask = await sharp(Buffer.from(bg.map((b) => (b ? 0 : 255))), { raw: { width: W, height: H, channels: 1 } })
-  .blur(1.2)
-  .extractChannel(0)
-  .raw()
-  .toBuffer()
-if (mask.length !== W * H) throw new Error(`máscara com tamanho inesperado: ${mask.length}`)
-const rgba = Buffer.alloc(W * H * 4)
-for (let p = 0; p < W * H; p++) {
-  const a = mask[p] / 255
-  for (let c = 0; c < 3; c++) {
-    const v = data[p * 3 + c]
-    rgba[p * 4 + c] = a > 0.02 && a < 0.98 ? Math.max(0, Math.min(255, Math.round((v - 255 * (1 - a)) / a))) : v
-  }
-  rgba[p * 4 + 3] = mask[p]
-}
-const alphaPng = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer()
-await writeFile('assets-src/brand/logo-gp-alpha.png', alphaPng)
 
-const png = (size) =>
-  sharp(alphaPng)
+/** O mesmo SVG com outra cor de preenchimento e sem o comentário. */
+const recolor = (fill) => master.replace(/fill="#[0-9A-Fa-f]{6}"/, `fill="${fill}"`).replace(/\s*<!--.*?-->/s, '')
+
+/** Símbolo em PNG transparente. Rasteriza com folga e reduz, para bordas limpas em qualquer tamanho. */
+const symbolPng = (svg, size) =>
+  sharp(Buffer.from(svg), { density: Math.max(72, Math.ceil((72 * size * 4) / 413)) })
     .resize(size, size, { kernel: 'lanczos3' })
-    // Em tamanhos pequenos, um pouco de nitidez mantém o GP legível.
-    .sharpen(size <= 48 ? { sigma: 0.5 } : undefined)
     .png({ compressionLevel: 9 })
     .toBuffer()
 
-// 2 · Favicon (ICO com PNGs dentro — aceito por todos os navegadores atuais)
-const icoSizes = [16, 32, 48]
-const pngs = await Promise.all(icoSizes.map(png))
-const header = Buffer.alloc(6 + 16 * pngs.length)
-header.writeUInt16LE(0, 0)
-header.writeUInt16LE(1, 2)
-header.writeUInt16LE(pngs.length, 4)
-let offset = header.length
-pngs.forEach((b, i) => {
-  const e = 6 + i * 16
-  header.writeUInt8(icoSizes[i] % 256, e)
-  header.writeUInt8(icoSizes[i] % 256, e + 1)
-  header.writeUInt8(0, e + 2)
-  header.writeUInt8(0, e + 3)
-  header.writeUInt16LE(1, e + 4)
-  header.writeUInt16LE(32, e + 6)
-  header.writeUInt32LE(b.length, e + 8)
-  header.writeUInt32LE(offset, e + 12)
-  offset += b.length
-})
-await writeFile('public/favicon.ico', Buffer.concat([header, ...pngs]))
-await writeFile('public/favicon-16.png', pngs[0])
-await writeFile('public/favicon-32.png', pngs[1])
-
-// 3 · Apple: fundo cheio na cor da borda do ícone (sem cantos transparentes)
-await sharp(alphaPng).resize(180, 180, { kernel: 'lanczos3' }).flatten({ background: '#000f9e' }).png().toFile('public/apple-touch-icon.png')
-
-// 4 · Manifesto
-await writeFile('public/icon-192.png', await png(192))
-await writeFile('public/icon-512.png', await png(512))
-
-// 5 · Página
-await mkdir('public/brand', { recursive: true })
-for (const size of [96, 160]) {
-  await sharp(alphaPng).resize(size, size, { kernel: 'lanczos3' }).avif({ quality: 70, chromaSubsampling: '4:4:4' }).toFile(`public/brand/logo-gp-${size}.avif`)
-  await sharp(alphaPng).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 88, smartSubsample: true }).toFile(`public/brand/logo-gp-${size}.webp`)
+/** Símbolo centrado num quadrado de fundo sólido; `pad` é a margem em fração do lado. */
+async function tilePng(svg, size, bg, pad = 0.2) {
+  const inner = Math.round(size * (1 - 2 * pad))
+  return sharp({ create: { width: size, height: size, channels: 4, background: bg } })
+    .composite([{ input: await symbolPng(svg, inner), gravity: 'centre' }])
+    .flatten({ background: bg })
+    .png({ compressionLevel: 9 })
+    .toBuffer()
 }
-await writeFile('public/brand/logo-gp-512.png', await png(512))
-console.log('ícones gerados: favicon.ico (16/32/48), favicon-16/32.png, apple-touch-icon.png, icon-192/512.png, public/brand/*')
+
+/** ICO com PNGs dentro (aceito por todos os navegadores atuais). */
+function icoFrom(pngs, sizes) {
+  const header = Buffer.alloc(6 + 16 * pngs.length)
+  header.writeUInt16LE(0, 0)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(pngs.length, 4)
+  let offset = header.length
+  pngs.forEach((b, i) => {
+    const e = 6 + i * 16
+    header.writeUInt8(sizes[i] % 256, e)
+    header.writeUInt8(sizes[i] % 256, e + 1)
+    header.writeUInt16LE(1, e + 4)
+    header.writeUInt16LE(32, e + 6)
+    header.writeUInt32LE(b.length, e + 8)
+    header.writeUInt32LE(offset, e + 12)
+    offset += b.length
+  })
+  return Buffer.concat([header, ...pngs])
+}
+
+// ── Site ───────────────────────────────────────────────────────────────────────
+const blue = recolor(versions.azul.fill)
+const icoSizes = [16, 32, 48]
+const icoPngs = await Promise.all(icoSizes.map((s) => symbolPng(blue, s)))
+const ico = icoFrom(icoPngs, icoSizes)
+await writeFile('public/favicon.svg', blue)
+await writeFile('public/favicon.ico', ico)
+await writeFile('public/favicon-16.png', icoPngs[0])
+await writeFile('public/favicon-32.png', icoPngs[1])
+await writeFile('public/apple-touch-icon.png', await tilePng(blue, 180, SITE_BG, 0.18))
+await writeFile('public/icon-192.png', await tilePng(blue, 192, SITE_BG, 0.18))
+await writeFile('public/icon-512.png', await tilePng(blue, 512, SITE_BG, 0.18))
+await mkdir('public/brand', { recursive: true })
+await writeFile('public/brand/logo-gp-512.png', await symbolPng(blue, 512))
+
+// ── Kit ────────────────────────────────────────────────────────────────────────
+const chrome =
+  process.env.CHROME_PATH ??
+  [
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+  ].find(existsSync)
+const font = pathToFileURL(resolve('public/fonts/urbanist-latin-wght-normal.woff2')).href
+
+/** Logo completa (símbolo em cima, nome embaixo) em 2048 px de largura, fundo transparente. */
+async function lockupMaster(v, dir) {
+  const page = join(dir, 'lockup.html')
+  const shot = join(dir, 'lockup.png')
+  await writeFile(
+    page,
+    `<!doctype html><html><head><meta charset="utf-8"><style>
+      @font-face { font-family: Urbanist; src: url('${font}') format('woff2'); font-weight: 100 900; }
+      * { margin: 0; }
+      html, body { width: 1100px; height: 1100px; background: transparent; }
+      body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 70px; }
+      svg { width: 520px; height: 520px; }
+      p { font: 600 92px/1 Urbanist, sans-serif; letter-spacing: 0.04em; color: ${v.text}; white-space: nowrap; }
+    </style></head><body>${recolor(v.fill)}<p>GUILHERME PORTO</p></body></html>`,
+  )
+  execFileSync(
+    chrome,
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=2',
+      '--default-background-color=00000000',
+      '--allow-file-access-from-files',
+      '--window-size=1100,1100',
+      '--virtual-time-budget=3000',
+      `--screenshot=${shot}`,
+      pathToFileURL(page).href,
+    ],
+    { stdio: 'ignore' },
+  )
+  const trimmed = await sharp(shot).trim({ threshold: 1 }).png().toBuffer()
+  return sharp(trimmed).resize({ width: 2048, kernel: 'lanczos3' }).png().toBuffer()
+}
+
+const symbolSizes = [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024, 2048]
+const tileSizes = [180, 192, 512, 1024]
+const lockupWidths = [256, 512, 1024, 2048]
+const tmp = chrome ? await mkdtemp(join(tmpdir(), 'brand-')) : null
+try {
+  for (const [name, v] of Object.entries(versions)) {
+    const dir = `${KIT}/${name}`
+    await mkdir(dir, { recursive: true })
+    const svg = recolor(v.fill)
+    await writeFile(`${dir}/simbolo.svg`, svg)
+    for (const s of symbolSizes) await writeFile(`${dir}/simbolo-${s}.png`, await symbolPng(svg, s))
+    for (const s of tileSizes) await writeFile(`${dir}/icone-${s}.png`, await tilePng(svg, s, v.tile))
+    if (tmp) {
+      const lockup = await lockupMaster(v, tmp)
+      for (const w of lockupWidths) {
+        const png = await sharp(lockup).resize({ width: w, kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer()
+        await writeFile(`${dir}/logo-completa-${w}.png`, png)
+      }
+    }
+  }
+} finally {
+  if (tmp) await rm(tmp, { recursive: true, force: true })
+}
+await writeFile(`${KIT}/azul/favicon.ico`, ico)
+if (!chrome) console.warn('Chrome não encontrado (defina CHROME_PATH): a logo completa não foi gerada.')
+console.log(`marca gerada: public/ (favicons, ícones, brand/logo-gp-512.png) e ${KIT}/{azul,branco,preto}/`)

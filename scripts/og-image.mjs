@@ -26,7 +26,7 @@ if (!chrome) throw new Error('Chrome não encontrado: defina CHROME_PATH')
 
 const file = (p) => pathToFileURL(resolve(p)).href
 const font = file('public/fonts/urbanist-latin-wght-normal.woff2')
-const logo = file('public/brand/logo-gp-512.png')
+const logo = file('assets-src/brand/logo-gp.svg')
 const photo = file('assets-src/hero/retrato-16x9.jpg')
 
 const variants = [

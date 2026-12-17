@@ -88,7 +88,7 @@ Com prefers-reduced-motion: sem pré-loader, sem Lenis, tudo na posição final.
 | Transição | IA (prompt 3), fonte 2752×1536 | própria | AVIF/WebP 1280/1920/2752 | decorativa (`alt=""`) |
 | Diferenciais | IA (prompt 4), fonte 2752×1536 | própria | AVIF/WebP 1280/1920/2752 (carrega só perto da seção) | decorativa (`alt=""`) |
 | Nuvens do parallax (sprites) | **Provisórias:** geradas por script próprio (`npm run clouds`, campo de densidade + ruído, sem imagem de terceiros), 02/12/2026. Trocar pelas do prompt 5 | própria | PNG com alfa → AVIF/WebP 360/720/~1100 | decorativa (`alt=""`) |
-| Logo "GP" | IA (prompt 6), recebida em 02/12/2026 como JPG 2048×2048; cantos recortados por `npm run brand` | própria | favicon.ico 16/32/48, apple-touch 180, ícones 192/512, AVIF/WebP 96/160 na página | decorativa ao lado do nome |
+| Logo "GP" (redesign 17/12/2026) | IA (prompt 7, variação 03, Nano Banana 2.0) como referência; redesenhada em geometria no SVG `assets-src/brand/logo-gp.svg` | própria | símbolo SVG inline na página (azul; branco no botão flutuante), favicon.svg/ico 16/32/48, apple-touch 180, ícones 192/512, kit em `assets-src/brand/logo-kit/` | decorativa ao lado do nome |
 | Imagem de compartilhamento (OG) | Montada por `npm run og` a partir do retrato do herói, da logo e da fonte Urbanist | própria | 1200×630 JPEG, PT e EN | "Guilherme Porto — sites, sistemas e automações sob medida" |
 | Projetos | prints próprios anonimizados | próprios | já otimizados | nome do projeto + tipo |
 
@@ -202,7 +202,7 @@ No sky, no ground, no sun, no other clouds, no text. 2048 px wide.
 Variações (troque a primeira linha): `a long low flat cloud, 3:1` · `a tall voluminous
 cloud, 4:3` · `a small round puff, 2:1`.
 
-### 6 · Logo (ícone "GP", 1:1)
+### 6 · Logo (ícone "GP", 1:1) — substituída pelo prompt 7 em 17/12/2026
 **Referência de estilo (alto nível, sem copiar):** ícone de app em quadrado arredondado, fundo
 azul royal profundo com faixas de luz sedosas, monograma branco angular em que a primeira letra
 é maior que a segunda. Letras, encaixe e composição do GP são próprios. Revisado em 02/12/2026
@@ -260,3 +260,19 @@ the tile, realistic skin, no rings, no text besides the GP mark.
 só o monograma, `logo-gp-flat.png` = favicon chapado) e me avise. Eu vetorizo o monograma
 em SVG, gero `favicon.svg`, `favicon.ico` 32 px e `apple-touch-icon` 180 px, e coloco a marca no
 menu, no botão flutuante (no lugar do "GP" em texto) e no rodapé.
+
+### 7 · Logo (redesign de 17/12/2026, variação 03 escolhida)
+Oito direções geradas à mão no Nano Banana 2.0; prompts completos e ids em
+`assets-src/brand/redesign/prompts.mjs`. O Guilherme escolheu a **03 · P no espaço negativo do G**.
+A imagem gerada (`assets-src/brand/redesign/03.jpg`) serviu de referência: o símbolo foi
+redesenhado em geometria exata (disco, anel, haste e barra, todos múltiplos de um módulo de 61
+unidades) em `assets-src/brand/logo-gp.svg`, que é a fonte de tudo (`npm run brand`).
+
+```
+Logo design for "Guilherme Porto", an independent Brazilian developer who builds custom websites, web systems and AI automations for small businesses. Square 1:1 image. Brand palette: near-black navy #05070D, electric blue #2563EB, glowing blue #3B9BFF, off-white #F5F7FA. Show ONE logo only, perfectly centered on a flat solid #05070D background with generous empty margin on all sides. Clean flat vector logo: crisp edges, no 3D render, no mockup, no paper, no device, no background texture, no watermark. Spell every letter exactly as written and add no other text.
+
+Design: a bold geometric capital "G" in solid electric blue #2563EB whose inner negative space forms a lowercase "p". A clever negative-space logo using only the blue and the dark background, clearly readable as both G and p.
+```
+
+**Versões:** azul `#2563EB` (padrão, fundo escuro), branca (sobre azul ou foto) e preta (fundo
+claro, impressão). A logo completa leva "GUILHERME PORTO" em Urbanist 600, caixa alta.
